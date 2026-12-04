@@ -53,7 +53,7 @@ function BarChart(props: BarChartProps) {
       acc += v;
     });
   });
-  var tip = hov[0] !== null && h('div', { className: 'fd-chart-tip', style: { left: Math.min(W - 160, L + band * hov[0] + band / 2 + 8), top: 8 } }, h('b', null, labels[hov[0]]), series.map(function (s, j) { return h('div', { key: j }, h('span', { className: 'fd-legend-key', style: { background: s.color || CHART[j % 5] } }), s.name, h('span', { style: { marginLeft: 'auto', paddingLeft: 12, fontVariantNumeric: 'tabular-nums' } }, fmtNum(s.data[hov[0]], props.format))); }));
+  var tip = hov[0] !== null && h('div', { className: 'fd-chart-tip', style: { left: Math.min(W - 160, L + band * hov[0] + band / 2 + 8), top: 8 } }, h('b', null, labels[hov[0]]), series.map(function (s, j) { return h('div', { key: j }, h('span', { className: 'fd-legend-key', style: { background: s.color || CHART[j % 5] } }), s.name, h('span', { style: { marginInlineStart: 'auto', paddingInlineStart: 12, fontVariantNumeric: 'tabular-nums' } }, fmtNum(s.data[hov[0]], props.format))); }));
   return h(ChartFrame, Object.assign({}, props, { series: series, labels: labels }), h('div', { ref: ref, style: { position: 'relative' } },
     h('svg', { width: '100%', height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': props.title || tr('Bar chart') },
       axisTicks(mx).map(function (tk, i) { return h('g', { key: i }, h('line', { x1: L, x2: W - 8, y1: y(tk), y2: y(tk), stroke: 'var(--separator)', strokeDasharray: i ? '2 4' : undefined }), h('text', { x: L - 8, y: y(tk) + 4, textAnchor: 'end', fontSize: 11, fill: 'var(--label-2)' }, fmtNum(tk, props.format))); }),
@@ -68,7 +68,7 @@ function LineChart(props: LineChartProps) {
   var mx = niceMax(Math.max.apply(null, series.map(function (s) { return Math.max.apply(null, s.data); }).concat([0])));
   var pw = W - L - R, ph = H - B - T;
   function x(i) { return L + (n > 1 ? (pw * i) / (n - 1) : pw / 2); } function y(v) { return T + ph - (v / mx) * ph; }
-  var tip = hov[0] !== null && h('div', { className: 'fd-chart-tip', style: { left: Math.min(W - 160, x(hov[0]) + 10), top: 8 } }, h('b', null, labels[hov[0]]), series.map(function (s, j) { return h('div', { key: j }, h('span', { className: 'fd-legend-key', style: { background: s.color || CHART[j % 5] } }), s.name, h('span', { style: { marginLeft: 'auto', paddingLeft: 12, fontVariantNumeric: 'tabular-nums' } }, fmtNum(s.data[hov[0]], props.format))); }));
+  var tip = hov[0] !== null && h('div', { className: 'fd-chart-tip', style: { left: Math.min(W - 160, x(hov[0]) + 10), top: 8 } }, h('b', null, labels[hov[0]]), series.map(function (s, j) { return h('div', { key: j }, h('span', { className: 'fd-legend-key', style: { background: s.color || CHART[j % 5] } }), s.name, h('span', { style: { marginInlineStart: 'auto', paddingInlineStart: 12, fontVariantNumeric: 'tabular-nums' } }, fmtNum(s.data[hov[0]], props.format))); }));
   return h(ChartFrame, Object.assign({}, props, { series: series, labels: labels }), h('div', { ref: ref, style: { position: 'relative' } },
     h('svg', { width: '100%', height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': props.title || tr('Line chart'), onMouseLeave: function () { hov[1](null); },
       onMouseMove: function (e) { var r = e.currentTarget.getBoundingClientRect(); var px = (e.clientX - r.left) * (W / r.width); var i = Math.round(((px - L) / pw) * (n - 1)); hov[1](Math.max(0, Math.min(n - 1, i))); } },

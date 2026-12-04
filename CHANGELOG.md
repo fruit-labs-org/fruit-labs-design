@@ -2,8 +2,13 @@
 
 Versions follow semantic versioning. Before 1.0, a minor version (0.x) may contain breaking changes and a patch version only fixes and additions.
 
+## Unreleased
+
+- Fixed in right-to-left layouts: spacing in tables, list rows, selects, toasts, tags and other components; message bubbles, attached button groups, chart tooltips, table column alignment and file sizes now follow the reading direction. On the website now; not yet on npm.
+
 ## Website (2026-12-04)
 
+- Theme builder: the language dropdown is in the preview bar, and every preview page is translated into Arabic.
 - Theme builder: preview language (English, Tamil, Arabic with right-to-left), included in the exported prompt, CSS and tokens.
 
 ## 0.5.2 (2026-12-04)
