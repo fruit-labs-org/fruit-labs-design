@@ -34,7 +34,7 @@ Fruit Design 0.5.2 is released (npm, GitHub release v0.5.2, live site). MCP stay
 - [x] 4 page templates  - [x] 5 theme builder  - [x] 6 `init` CLI  - [x] 7 RTL + i18n
 
 ## Log
-- 2026-12-04: Theme builder preview language (en, ta, ar RTL) from user feedback; in share links, prompt, CSS, tokens. Strings in apps/web/src/lib/locales.ts. Website only, no npm release. Only menu + Dashboard sample text translated; Arabic wording needs a native review.
+- 2026-12-04: Theme builder preview language (en, ta, ar RTL) from user feedback; in share links, prompt, CSS, tokens. Strings in apps/web/src/lib/locales.ts. Website only, no npm release. Deployed (commit 63eeac9, Worker a76a9db1-8f3e-4a50-b6f0-3b54ef3a75f6), CI green. Only menu + Dashboard sample text translated; Arabic wording needs a native review.
 - 2026-12-04: npm latest 0.5.2 verified (published CSS has the fix), tag and GitHub release v0.5.2 created. A publish 404 meant the npm token had expired: `npm login` fixes it.
 - 2026-12-04: 0.5.2 (commit c22ef3d, Worker 24b92bbf-e711-4b1c-ac92-6e07faf301e9): strength meter stacked, narrow-screen overlap fixes, 320px layout rules in guide.md; 268 e2e + 222 visual pass.
 - 2026-12-04: Deployed (commit dadab9f, Worker 50e61a2f-5500-4d56-9671-a2d7c604bdfe), live verified. Theme builder Export opens a dialog; Download as PDF via browser print (PrintBook in StudioBuilder.tsx). Not yet checked in the real print window or Safari.
