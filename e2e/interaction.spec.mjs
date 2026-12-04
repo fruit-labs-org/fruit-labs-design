@@ -108,6 +108,21 @@ test('theme builder updates the CSS and preview', async ({ page }) => {
   await expect(page.locator('.themed')).toHaveAttribute('style', /--accent: ?#7A4DFF/);
 });
 
+test('theme builder language translates the preview and the export', async ({ page }) => {
+  await page.goto('/theme-builder/');
+  await page.getByRole('button', { name: 'Text', exact: true }).click();
+  await page.getByRole('combobox', { name: /Preview language/ }).click();
+  await page.getByRole('option', { name: /Tamil/ }).click();
+  const canvas = page.locator('.tb-canvas');
+  await expect(canvas).toHaveAttribute('lang', 'ta');
+  await expect(canvas.getByRole('heading', { name: 'மேலோட்டம்' })).toBeVisible();
+  await page.getByRole('combobox', { name: /Preview language/ }).click();
+  await page.getByRole('option', { name: /Arabic/ }).click();
+  await expect(canvas).toHaveAttribute('dir', 'rtl');
+  await page.getByRole('button', { name: 'Export' }).click();
+  await expect(page.locator('pre').filter({ hasText: 'LocaleProvider locale="ar" dir="rtl"' })).toBeVisible();
+});
+
 test('right-to-left: translated, mirrored, arrow keys reversed', async ({ page }) => {
   await page.goto('/docs/i18n/');
   const demo = page.locator('.rtl-demo');

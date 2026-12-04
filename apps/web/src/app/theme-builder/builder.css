@@ -39,7 +39,8 @@
 .tb-stage-bar > * { max-width: 100%; }
 .tb-stage-bar > .fd-seg { overflow-x: auto; }
 
-.tb-canvas { display: flex; transform-origin: 0 0; overflow: clip; background: var(--bg); color: var(--label); font-family: var(--font-sans); border: 1px solid var(--separator); border-radius: 22px; text-align: left; }
+.tb-canvas { display: flex; transform-origin: 0 0; overflow: clip; background: var(--bg); color: var(--label); font-family: var(--font-sans); border: 1px solid var(--separator); border-radius: 22px; text-align: start; }
+.tb-lang { display: contents; }
 .tb-canvas[data-nav="right"] { flex-direction: row-reverse; }
 .tb-canvas[data-nav="top"] { flex-direction: column; }
 .tb-canvas[data-nav="bottom"] { flex-direction: column-reverse; }
@@ -57,11 +58,11 @@
 .tb-card > button { display: block; width: 100%; margin-top: 4px; border: 0; background: transparent; color: var(--label); font: 600 13px/20px var(--font-sans); cursor: pointer; }
 .tb-card > button::after { content: ''; position: absolute; inset: 0; border-radius: 18px; }
 .tb-card:hover { border-color: var(--accent); }
-.tb-side { display: flex; flex-direction: column; flex: none; gap: 4px; padding: 12px; width: min(var(--sidebar-width), 34%); background: var(--panel); border: 0 solid var(--separator); border-right-width: var(--border-width); }
+.tb-side { display: flex; flex-direction: column; flex: none; gap: 4px; padding: 12px; width: min(var(--sidebar-width), 34%); background: var(--panel); border: 0 solid var(--separator); border-inline-end-width: var(--border-width); }
 .tb-side b { padding: 6px 10px 12px; }
 .tb-link { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: var(--radius-sm); color: var(--label-2); font-size: 14px; }
 .tb-link[data-active="true"] { background: var(--accent-tint); color: var(--accent-ink); font-weight: 600; }
-.tb-canvas[data-nav="right"] .tb-side { border-width: 0 0 0 var(--border-width); }
+.tb-canvas[data-nav="right"] .tb-side { border-inline-width: var(--border-width) 0; }
 .tb-canvas:is([data-nav="top"], [data-nav="bottom"]) .tb-side { flex-direction: row; align-items: center; width: auto; border-width: 0 0 var(--border-width); overflow-x: auto; }
 .tb-canvas:is([data-nav="top"], [data-nav="bottom"]) .tb-side b { padding: 0 12px 0 4px; }
 .tb-canvas[data-nav="bottom"] .tb-side { border-width: var(--border-width) 0 0; }

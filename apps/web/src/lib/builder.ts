@@ -2,6 +2,7 @@
 import { contrast } from './theme';
 import { PROMPT } from './prompt';
 import { SITE } from './site';
+import { LANGS, ui, type Lang } from './locales';
 
 export const ROLES = {
   bg: 'Page background', surface: 'Cards and menus', panel: 'Sidebar and bars', field: 'Fields and fills',
@@ -13,7 +14,7 @@ export type Colours = Record<Role, string>;
 
 export type Look = {
   accent: string; light: Colours; dark: Colours;
-  font: string; size: number;
+  font: string; size: number; lang: Lang;
   nav: 'left' | 'right' | 'top' | 'bottom'; layout: 'fixed' | 'floating'; labels: 'both' | 'icons' | 'text';
   width: number; side: number; spacing: 'compact' | 'comfortable' | 'spacious';
   radius: number; buttons: 'round' | 'match'; borders: boolean;
@@ -28,15 +29,18 @@ export const FONTS: Record<string, string> = {
   'DM Sans': 'DM+Sans', Inter: 'Inter', Figtree: 'Figtree', 'Plus Jakarta Sans': 'Plus+Jakarta+Sans', Manrope: 'Manrope',
   'Instrument Sans': 'Instrument+Sans', Onest: 'Onest', Geist: 'Geist', System: '',
 };
-const stack = (font: string) => `${FONTS[font] ? `"${font}", ` : ''}-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif`;
+const stack = (font: string, extra = '') => `${FONTS[font] ? `"${font}", ` : ''}${extra ? `"${extra}", ` : ''}-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif`;
 export const fontUrl = (font: string) => (FONTS[font] ? `https://fonts.googleapis.com/css2?family=${FONTS[font]}:wght@400;500;600;700&display=swap` : '');
+
+/** Extra font for scripts the chosen font doesn't cover. */
+export const scriptFontUrl = (lang: Lang) => (LANGS[lang].font ? `https://fonts.googleapis.com/css2?family=${LANGS[lang].font.replace(/ /g, '+')}:wght@400;500;600;700&display=swap` : '');
 
 // The library's own colours (packages/tokens/tokens.css).
 const LIGHT: Colours = { bg: '#F3F3F6', surface: '#FFFFFF', panel: '#FFFFFF', field: '#EBEBEF', line: '#E2E2E8', text: '#1C1C1F', muted: '#5E5E66', success: '#22A34A', warning: '#F5A300', danger: '#D41F35' };
 const DARK: Colours = { bg: '#0B0B0D', surface: '#1C1C1F', panel: '#1C1C1F', field: '#2A2A2E', line: '#38383D', text: '#F5F5F7', muted: '#AEAEB4', success: '#3DD068', warning: '#FFCC33', danger: '#D41F35' };
 
 export const DEFAULT: Look = {
-  accent: '#0A66FF', light: LIGHT, dark: DARK, font: 'DM Sans', size: 100,
+  accent: '#0A66FF', light: LIGHT, dark: DARK, font: 'DM Sans', size: 100, lang: 'en',
   nav: 'left', layout: 'floating', labels: 'both', width: 1280, side: 240, spacing: 'comfortable',
   radius: 22, buttons: 'round', borders: true, shadow: 'soft', glass: false, blur: 24, opacity: 78, motion: 'low',
 };
@@ -151,7 +155,7 @@ export function shapeVars(look: Look): Record<string, string> {
     '--blur-glass': px(look.glass ? look.blur : 0),
     '--page-width': look.width >= FULL ? '100%' : px(look.width), '--sidebar-width': px(look.side),
     '--motion': { none: '0s', low: '.15s', medium: '.3s' }[look.motion],
-    '--font-sans': stack(look.font),
+    '--font-sans': stack(look.font, LANGS[look.lang].font),
   };
 }
 
@@ -170,11 +174,11 @@ export function componentRules(look: Look, p = '') {
 const block = (sel: string, vars: Record<string, string>) => `${sel} {\n${Object.entries(vars).map(([k, v]) => `  ${k}: ${v};`).join('\n')}\n}`;
 
 export function themeCss(look: Look) {
-  const url = fontUrl(look.font);
+  const urls = [fontUrl(look.font), scriptFontUrl(look.lang)].filter(Boolean);
   const dark = colourVars(look, 'dark');
   return [
     '/* Fruit Design theme. Import after @fruit-labs/design/tokens.css and styles.css. */',
-    url && `@import url('${url}');`,
+    urls.map((url) => `@import url('${url}');`).join('\n'),
     block(':root, [data-theme="light"]', colourVars(look, 'light')),
     block('[data-theme="dark"]', dark),
     `@media (prefers-color-scheme: dark) {\n${block(':root:not([data-theme])', dark)}\n}`,
@@ -207,7 +211,27 @@ export function layoutText(look: Look) {
     `- Cards: ${look.borders ? '1px borders' : 'no borders'}, ${look.shadow} shadow${look.glass ? `, frosted glass (${look.blur}px blur, ${look.opacity}% opacity)` : ''}.`,
     `- Motion: ${look.motion}; always respect prefers-reduced-motion.`,
     `- Font: ${look.font}${look.size === 100 ? '' : `, interface scaled to ${look.size}%`}.`,
+    `- Language: ${LANGS[look.lang].name} (${look.lang}), ${LANGS[look.lang].dir === 'rtl' ? 'right-to-left' : 'left-to-right'}.`,
   ].join('\n');
+}
+
+function languageText(look: Look) {
+  if (look.lang === 'en') return '';
+  const { name, dir } = LANGS[look.lang];
+  return `
+Write all of the app's own text in ${name}. Use CSS logical properties. Wrap the app in LocaleProvider,
+which translates the components' built-in text, and set lang="${look.lang}" dir="${dir}" on <html>:
+
+\`\`\`jsx
+import { LocaleProvider } from '@fruit-labs/design';
+
+const messages = ${JSON.stringify(ui[look.lang], null, 2)};
+
+<LocaleProvider locale="${look.lang}" dir="${dir}" messages={messages}>
+  <App />
+</LocaleProvider>
+\`\`\`
+`;
 }
 
 export function aiPrompt(look: Look) {
@@ -217,7 +241,7 @@ Then apply my design from the Fruit Design theme builder (${SITE}/theme-builder/
 
 Layout and style:
 ${layoutText(look)}
-
+${languageText(look)}
 Save this as theme.css and import it once, after the Fruit Design tokens.css and styles.css.
 Use only these variables for colour, radius, spacing and shadow; never hard-code values.
 
@@ -238,7 +262,7 @@ export function clean(raw: unknown): Look {
   const D = DEFAULT;
   return {
     accent: isHex(r.accent) ? r.accent : D.accent, light: colours(r.light, D.light), dark: colours(r.dark, D.dark),
-    font: one(r.font, Object.keys(FONTS), D.font), size: num(r.size, 85, 120, D.size),
+    font: one(r.font, Object.keys(FONTS), D.font), lang: one(r.lang, Object.keys(LANGS) as Lang[], D.lang), size: num(r.size, 85, 120, D.size),
     nav: one(r.nav, ['left', 'right', 'top', 'bottom'] as const, D.nav), layout: one(r.layout, ['fixed', 'floating'] as const, D.layout),
     labels: one(r.labels, ['both', 'icons', 'text'] as const, D.labels), width: num(r.width, 960, FULL, D.width), side: num(r.side, 200, 320, D.side),
     spacing: one(r.spacing, ['compact', 'comfortable', 'spacious'] as const, D.spacing), radius: num(r.radius, 0, 32, D.radius),

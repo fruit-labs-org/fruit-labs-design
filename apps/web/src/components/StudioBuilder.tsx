@@ -2,16 +2,17 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  Badge, Button, ColorPicker, Icon, LineChart, ListRow, List, Modal, Progress, SearchField, SegmentedControl, Select,
-  Pagination, Slider, StatTile, Switch, TextField, toast,
+  Badge, Button, ColorPicker, Icon, LineChart, LocaleProvider, ListRow, List, Modal, Progress, SearchField, SegmentedControl, Select,
+  Pagination, Slider, StatTile, Switch, TextField, toast, useLocale,
 } from '@fruit-labs/design';
 import { extraScreens } from './BuilderScreens';
 import { Code } from './Code';
 import { templates } from '@/templates';
 import {
   aiPrompt, clean, colourVars, componentRules, DEFAULT, FONTS, fontUrl, FULL, LAYOUTS, ROLES, shapeVars, SWATCHES,
-  themeCss, THEMES, tokensJson, layoutText, type Look, type Role,
+  themeCss, THEMES, tokensJson, layoutText, scriptFontUrl, type Look, type Role,
 } from '@/lib/builder';
+import { app, LANGS, ui, type Lang } from '@/lib/locales';
 
 const KEY = 'fd-builder';
 const SAVED = 'fd-builder-saved';
@@ -78,6 +79,7 @@ const MODELS: Record<string, ReturnType<typeof size>[]> = {
   desktop: [size('Laptop', 1440, 900), size('Small laptop', 1280, 800), size('MacBook Air 13', 1470, 956), size('MacBook Pro 14', 1512, 982), size('MacBook Pro 16', 1728, 1117), size('PC Full HD', 1920, 1080), size('2K', 2560, 1440), size('Big screen ultrawide', 3440, 1440), size('4K', 3840, 2160)],
 };
 
+// Every value in a Look is ASCII (names and codes), so btoa is safe.
 const encode = (look: Look) => btoa(JSON.stringify(look));
 function stored<T>(key: string, fallback: T): T {
   try { return JSON.parse(localStorage.getItem(key) ?? '') as T; } catch { return fallback; }
@@ -146,10 +148,11 @@ export function StudioBuilder() {
   }, []);
   useEffect(() => { if (ready) localStorage.setItem(KEY, JSON.stringify(look)); }, [look, ready]);
   useEffect(() => {
-    const url = fontUrl(look.font);
-    if (!url || document.querySelector(`link[href="${url}"]`)) return;
-    document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: url }));
-  }, [look.font]);
+    for (const url of [fontUrl(look.font), scriptFontUrl(look.lang)]) {
+      if (!url || document.querySelector(`link[href="${url}"]`)) continue;
+      document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: url }));
+    }
+  }, [look.font, look.lang]);
 
   const set = (change: Partial<Look>) => setLook((l) => ({ ...l, ...change }));
   const share = () => copy(`${location.origin}${location.pathname}#t=${encode(look)}`, 'Share link');
@@ -186,6 +189,8 @@ export function StudioBuilder() {
           {tab === 'text' && (
             <>
               <Select label="Font" options={Object.keys(FONTS)} value={look.font} onChange={(font: string) => set({ font })} />
+              <Select label="Preview language" options={Object.entries(LANGS).map(([value, l]) => ({ value, label: l.label }))} value={look.lang} onChange={(lang: string) => set({ lang: lang as Lang })} />
+              <p className="tb-count">Translates the components, the menu and the Dashboard. Other preview pages keep English sample text.</p>
               <Range label="Interface size" min={85} max={120} step={5} value={look.size} unit="%" onChange={(size) => set({ size })} />
             </>
           )}
@@ -478,19 +483,22 @@ function Canvas({ look, mode, screen, bar, device, width, height, ready }: { loo
   }, [width, height]);
   // Interface size shrinks or grows the layout inside the same screen.
   const zoom = look.size / 100;
+  const { dir } = LANGS[look.lang];
+  const say = (text: string) => app[look.lang]?.[text] ?? text;
   const style = { ...colourVars(look, mode), ...shapeVars(look), colorScheme: mode, width: width / zoom, height: height / zoom, transform: `scale(${fit * zoom})` } as CSSProperties;
   return (
     <>
       <div className="tb-fit" ref={box}>
         <div className="tb-screen" style={{ width: width * fit, height: height * fit }}>
-          <div className="tb-canvas" data-theme={mode} data-nav={phone ? 'bottom' : look.nav} data-floating={look.layout === 'floating'} data-labels={phone ? 'both' : look.labels} data-phone={phone} data-device={device} data-public={isPublic(screen)} style={style}>
+          <div className="tb-canvas" lang={look.lang} dir={dir} data-theme={mode} data-nav={phone ? 'bottom' : look.nav} data-floating={look.layout === 'floating'} data-labels={phone ? 'both' : look.labels} data-phone={phone} data-device={device} data-public={isPublic(screen)} style={style}>
+            <LocaleProvider locale={look.lang === 'en' ? undefined : look.lang} messages={look.lang === 'en' ? undefined : { ...ui[look.lang], ...app[look.lang] }} className="tb-lang">
             <style>{componentRules(look, '.tb-canvas')}</style>
             {bar && (
               <div className="tb-side">
                 <b>{look.labels === 'icons' && !phone ? 'A' : 'Acme'}</b>
                 {NAV.map((n, i) => (
                   <span key={n.label} className="tb-link" data-active={i === 0}>
-                    <Icon name={n.icon} size={18} /><span>{n.label}</span>
+                    <Icon name={n.icon} size={18} /><span>{say(n.label)}</span>
                   </span>
                 ))}
               </div>
@@ -498,6 +506,7 @@ function Canvas({ look, mode, screen, bar, device, width, height, ready }: { loo
             <div className="tb-main">
               <div className="tb-page">{ready && (screen === 'dashboard' ? <Dashboard /> : <Screen />)}</div>
             </div>
+            </LocaleProvider>
           </div>
         </div>
       </div>
@@ -508,29 +517,30 @@ function Canvas({ look, mode, screen, bar, device, width, height, ready }: { loo
 
 function Dashboard() {
   const [on, setOn] = useState(true);
+  const { t } = useLocale();
   return (
     <div className="tb-dash">
       <div className="tb-head">
-        <h2>Overview</h2>
-        <Badge tone="success" dot>Live</Badge>
-        <Button size="sm" icon="plus">New project</Button>
+        <h2>{t('Overview')}</h2>
+        <Badge tone="success" dot>{t('Live')}</Badge>
+        <Button size="sm" icon="plus">{t('New project')}</Button>
       </div>
       <div className="tb-stats">
-        <StatTile label="Revenue" value="$48.2k" delta="12%" trend="up" good />
-        <StatTile label="Active users" value="3,912" delta="4%" trend="up" good />
-        <StatTile label="Churn" value="1.8%" delta="0.3%" trend="down" good />
+        <StatTile label={t('Revenue')} value="$48.2k" delta="12%" trend="up" good />
+        <StatTile label={t('Active users')} value="3,912" delta="4%" trend="up" good />
+        <StatTile label={t('Churn')} value="1.8%" delta="0.3%" trend="down" good />
       </div>
       <div className="fd-card">
-        <LineChart labels={['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']} series={[{ name: 'Revenue', data: [21, 26, 24, 33, 39, 48] }]} />
+        <LineChart labels={['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'].map((m) => t(m))} series={[{ name: t('Revenue'), data: [21, 26, 24, 33, 39, 48] }]} />
       </div>
       <div className="fd-card tb-form">
-        <TextField label="Invite a teammate" placeholder="name@company.com" />
-        <Switch label="Weekly summary email" showLabel checked={on} onChange={setOn} />
-        <Progress label="Storage used" value={62} />
+        <TextField label={t('Invite a teammate')} placeholder={t('name@company.com')} />
+        <Switch label={t('Weekly summary email')} showLabel checked={on} onChange={setOn} />
+        <Progress label={t('Storage used')} value={62} />
         <div className="tb-row">
-          <Button>Send invite</Button>
-          <Button variant="tinted">Copy link</Button>
-          <Button variant="gray">Cancel</Button>
+          <Button>{t('Send invite')}</Button>
+          <Button variant="tinted">{t('Copy link')}</Button>
+          <Button variant="gray">{t('Cancel')}</Button>
         </div>
       </div>
     </div>

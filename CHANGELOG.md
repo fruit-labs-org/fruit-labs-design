@@ -2,6 +2,10 @@
 
 Versions follow semantic versioning. Before 1.0, a minor version (0.x) may contain breaking changes and a patch version only fixes and additions.
 
+## Website (2026-12-04)
+
+- Theme builder: preview language (English, Tamil, Arabic with right-to-left), included in the exported prompt, CSS and tokens.
+
 ## 0.5.2 (2026-12-04)
 
 - Fixed: the password strength meter's text no longer squeezes beside the bars; the bars span the field and the text sits below.
