@@ -110,7 +110,6 @@ test('theme builder updates the CSS and preview', async ({ page }) => {
 
 test('theme builder language translates the preview and the export', async ({ page }) => {
   await page.goto('/theme-builder/');
-  await page.getByRole('button', { name: 'Text', exact: true }).click();
   await page.getByRole('combobox', { name: /Preview language/ }).click();
   await page.getByRole('option', { name: /Tamil/ }).click();
   const canvas = page.locator('.tb-canvas');
@@ -119,8 +118,25 @@ test('theme builder language translates the preview and the export', async ({ pa
   await page.getByRole('combobox', { name: /Preview language/ }).click();
   await page.getByRole('option', { name: /Arabic/ }).click();
   await expect(canvas).toHaveAttribute('dir', 'rtl');
+  await page.getByRole('combobox', { name: /Preview page/ }).click();
+  await page.getByRole('option', { name: 'Team table' }).click();
+  await expect(canvas.getByRole('heading', { name: 'الفريق' })).toBeVisible();
+  await expect(canvas.getByText('الهندسة')).toBeVisible();
   await page.getByRole('button', { name: 'Export' }).click();
   await expect(page.locator('pre').filter({ hasText: 'LocaleProvider locale="ar" dir="rtl"' })).toBeVisible();
+});
+
+test('right-to-left: table checkboxes and list rows keep their spacing', async ({ page }) => {
+  await page.goto('/docs/i18n/');
+  const gap = await page.evaluate(() => {
+    const el = document.createElement('div');
+    el.dir = 'rtl';
+    el.innerHTML = '<table class="fd-table"><tbody><tr><td class="fd-cell-check">x</td></tr></tbody></table><div class="fd-row"><div class="fd-row-main">x</div></div>';
+    document.body.append(el);
+    const css = (s) => getComputedStyle(el.querySelector(s));
+    return [css('.fd-cell-check').paddingRight, css('.fd-row-main').paddingLeft];
+  });
+  expect(gap).toEqual(['20px', '16px']);
 });
 
 test('right-to-left: translated, mirrored, arrow keys reversed', async ({ page }) => {

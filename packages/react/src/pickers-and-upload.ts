@@ -128,7 +128,7 @@ function FileItem(props: FileItemProps) {
   return h('div', { className: cx('fd-file', props.className) },
     h('span', { className: 'fd-file-type' }, ext),
     h('div', { style: { flex: 1, minWidth: 0 } }, h('div', { className: 'fd-file-name' }, props.name),
-      props.progress !== undefined ? h('div', { className: 'fd-progress-track', style: { height: 4, marginTop: 6 } }, h('div', { className: 'fd-progress-bar', style: { width: props.progress + '%' } })) : props.size && h('div', { className: 'fd-row-sub' }, props.size)),
+      props.progress !== undefined ? h('div', { className: 'fd-progress-track', style: { height: 4, marginTop: 6 } }, h('div', { className: 'fd-progress-bar', style: { width: props.progress + '%' } })) : props.size && h('div', { className: 'fd-row-sub' }, h('bdi', null, props.size))),
     props.onRemove && h(IconButton, { icon: 'xmark', label: tr('Remove {name}', { name: props.name }), size: 'sm', onClick: props.onRemove }));
 }
 function Accordion(props: AccordionProps) {
