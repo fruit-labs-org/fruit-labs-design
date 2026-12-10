@@ -122,7 +122,7 @@
   "group": "Charts",
   "height": 330,
   "description": "Grouped or stacked bars on one axis with hover tooltip, legend (2+ series) and a table view.",
-  "guidelines": "- Colors come from --chart-1…5 in fixed order; 6+ series fold into Other.\n- Bars start at zero; values in tooltip, not on every bar.\n- `stacked` for part-to-whole over categories.",
+  "guidelines": "- Colors come from --fd-chart-1…5 in fixed order; 6+ series fold into Other.\n- Bars start at zero; values in tooltip, not on every bar.\n- `stacked` for part-to-whole over categories.",
   "props": "labels: string[];\nseries: Array<{ name: string; data: number[]; color?: string }>;\nstacked?: boolean;\nheight?: number;\ntitle?: React.ReactNode;\nsubtitle?: React.ReactNode;\nformat?: (v: number) => string;\nxLabel?: string;\nallowTable?: boolean;\nclassName?: string;\nstyle?: React.CSSProperties;"
  },
  {
@@ -263,6 +263,7 @@
  {
   "name": "ConfirmDialog",
   "slug": "confirm-dialog",
+  "keywords": "AlertDialog Dialog",
   "group": "Overlays",
   "height": 380,
   "description": "Alert dialog that confirms an action; `tone=\"danger\"` for destructive ones.",
@@ -551,6 +552,7 @@
  {
   "name": "Modal",
   "slug": "modal",
+  "keywords": "Dialog",
   "group": "Overlays",
   "height": 460,
   "description": "Dialog for focused tasks: header, scrollable body, footer. Traps focus; Esc and scrim close it.",

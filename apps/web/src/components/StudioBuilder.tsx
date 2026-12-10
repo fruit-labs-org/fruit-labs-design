@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  Badge, Button, ColorPicker, Icon, LineChart, LocaleProvider, ListRow, List, Modal, Progress, SearchField, SegmentedControl, Select,
+  Badge, Button, ColorPicker, Icon, LineChart, LocaleProvider, PortalProvider, ListRow, List, Modal, Progress, SearchField, SegmentedControl, Select,
   Pagination, Slider, StatTile, Switch, TextField, toast, useLocale,
 } from '@fruit-labs/design';
 import { extraScreens } from './BuilderScreens';
@@ -189,8 +189,6 @@ export function StudioBuilder() {
           {tab === 'text' && (
             <>
               <Select label="Font" options={Object.keys(FONTS)} value={look.font} onChange={(font: string) => set({ font })} />
-              <Select label="Preview language" options={Object.entries(LANGS).map(([value, l]) => ({ value, label: l.label }))} value={look.lang} onChange={(lang: string) => set({ lang: lang as Lang })} />
-              <p className="tb-count">Translates the components, the menu and the Dashboard. Other preview pages keep English sample text.</p>
               <Range label="Interface size" min={85} max={120} step={5} value={look.size} unit="%" onChange={(size) => set({ size })} />
             </>
           )}
@@ -222,6 +220,7 @@ export function StudioBuilder() {
           <div className="tb-stage-bar">
             <Select ariaLabel={`Preview page, ${SCREENS.length} choices`} options={SCREENS} value={screen} onChange={(v: string) => setScreen(v)} />
             <Select ariaLabel="Preview mode" options={[{ value: 'light', label: 'Light mode' }, { value: 'dark', label: 'Dark mode' }]} value={mode} onChange={(v: string) => setMode(v as Mode)} />
+            <Select ariaLabel="Preview language" options={Object.entries(LANGS).map(([value, l]) => ({ value, label: l.label }))} value={look.lang} onChange={(lang: string) => set({ lang: lang as Lang })} />
             <Select ariaLabel="App bar" options={APP_BAR} value={appBar} onChange={(v: string) => setAppBar(v)} />
             <SegmentedControl label="Preview size" options={DEVICES} value={device} onChange={setDevice} />
             {!all && <Select ariaLabel={`Screen size, ${sizes.length} choices`} options={sizes} value={model.value} onChange={(v: string) => setModels((m) => ({ ...m, [device]: v }))} />}
@@ -467,6 +466,37 @@ function PrintBook({ look, modes, appBar, onDone }: { look: Look; modes: Mode[];
   );
 }
 
+/**
+ * The preview pages (and the shared templates) are written in English. Swap their text in place, so the
+ * templates and the exported code stay untouched. Remount the subtree to go back to English.
+ */
+function useTranslated(ref: React.RefObject<HTMLElement | null>, messages: Record<string, string> | undefined, page: string) {
+  useEffect(() => {
+    const root = ref.current;
+    if (!root || !messages) return;
+    const swap = (text: string) => {
+      const key = text.trim();
+      return Object.hasOwn(messages, key) && messages[key] !== key ? text.replace(key, messages[key]) : text;
+    };
+    const run = () => {
+      const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      while (walk.nextNode()) {
+        const node = walk.currentNode;
+        const next = swap(node.nodeValue ?? '');
+        if (next !== node.nodeValue) node.nodeValue = next;
+      }
+      root.querySelectorAll<HTMLInputElement>('[placeholder]').forEach((el) => {
+        const next = swap(el.placeholder);
+        if (next !== el.placeholder) el.placeholder = next;
+      });
+    };
+    run();
+    const watch = new MutationObserver(run);
+    watch.observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['placeholder'] });
+    return () => watch.disconnect();
+  }, [ref, messages, page]);
+}
+
 /** A small app shell wearing the design: the same variables and rules that get exported. */
 function Canvas({ look, mode, screen, bar, device, width, height, ready }: { look: Look; mode: Mode; screen: string; bar: boolean; device: string; width: number; height: number; ready: boolean }) {
   const phone = device === 'phone';
@@ -485,12 +515,15 @@ function Canvas({ look, mode, screen, bar, device, width, height, ready }: { loo
   const zoom = look.size / 100;
   const { dir } = LANGS[look.lang];
   const say = (text: string) => app[look.lang]?.[text] ?? text;
+  const content = useRef<HTMLDivElement>(null);
+  useTranslated(content, app[look.lang], `${look.lang}-${screen}`);
   const style = { ...colourVars(look, mode), ...shapeVars(look), colorScheme: mode, width: width / zoom, height: height / zoom, transform: `scale(${fit * zoom})` } as CSSProperties;
   return (
     <>
       <div className="tb-fit" ref={box}>
         <div className="tb-screen" style={{ width: width * fit, height: height * fit }}>
           <div className="tb-canvas" lang={look.lang} dir={dir} data-theme={mode} data-nav={phone ? 'bottom' : look.nav} data-floating={look.layout === 'floating'} data-labels={phone ? 'both' : look.labels} data-phone={phone} data-device={device} data-public={isPublic(screen)} style={style}>
+            <PortalProvider container={false}>
             <LocaleProvider locale={look.lang === 'en' ? undefined : look.lang} messages={look.lang === 'en' ? undefined : { ...ui[look.lang], ...app[look.lang] }} className="tb-lang">
             <style>{componentRules(look, '.tb-canvas')}</style>
             {bar && (
@@ -504,9 +537,10 @@ function Canvas({ look, mode, screen, bar, device, width, height, ready }: { loo
               </div>
             )}
             <div className="tb-main">
-              <div className="tb-page">{ready && (screen === 'dashboard' ? <Dashboard /> : <Screen />)}</div>
+              <div className="tb-page" key={`${look.lang}-${screen}`} ref={content}>{ready && (screen === 'dashboard' ? <Dashboard /> : <Screen />)}</div>
             </div>
             </LocaleProvider>
+            </PortalProvider>
           </div>
         </div>
       </div>

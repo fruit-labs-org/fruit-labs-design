@@ -7,7 +7,7 @@ export default function Demo() {
     <div
       style={{
         maxWidth: 280,
-        background: 'var(--surface-2)',
+        background: 'var(--fd-surface-2)',
         padding: 12,
         borderRadius: 20,
       }}

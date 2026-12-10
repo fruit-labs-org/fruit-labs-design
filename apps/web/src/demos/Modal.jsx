@@ -10,7 +10,7 @@ export default function Demo() {
         height: 430,
         borderRadius: 20,
         overflow: 'hidden',
-        background: 'var(--bg)',
+        background: 'var(--fd-bg)',
       }}
     >
       <Modal

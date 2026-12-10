@@ -6,7 +6,7 @@ Calm, glassy, rounded React components and CSS for web apps, light and dark. 111
 
 **Docs:** https://design.fruitlabs.online
 
-> **Status:** version 0.4.0, an early release. On npm as [`@fruit-labs/design`](https://www.npmjs.com/package/@fruit-labs/design) and [`@fruit-labs/design-mcp`](https://www.npmjs.com/package/@fruit-labs/design-mcp).
+> **Status:** version 0.5.2 is the latest release (0.6.0 is in progress, with breaking changes); an early release. On npm as [`@fruit-labs/design`](https://www.npmjs.com/package/@fruit-labs/design) and [`@fruit-labs/design-mcp`](https://www.npmjs.com/package/@fruit-labs/design-mcp).
 
 ## Use it
 
@@ -56,8 +56,8 @@ pnpm install
 pnpm dev           # docs site on http://localhost:3000
 pnpm build         # packages, and the static site in apps/web/out
 pnpm test          # unit tests
-pnpm exec playwright install chromium
-pnpm test:e2e      # interaction and accessibility, after a build
+pnpm exec playwright install chromium firefox webkit
+pnpm test:e2e      # interaction and accessibility (Chromium, Firefox, WebKit), after a build
 pnpm test:visual   # screenshots, after a build
 pnpm preview       # the built site with /mcp, through wrangler
 ```

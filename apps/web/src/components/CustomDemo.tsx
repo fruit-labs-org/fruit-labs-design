@@ -9,8 +9,8 @@ export function CustomDemo() {
   const [corner, setCorner] = useState(14);
   const [colour, setColour] = useState<keyof typeof colours>('Grape');
   const vars = {
-    '--radius-md': `${corner}px`, '--radius-lg': `${Math.round(corner * 1.5)}px`,
-    '--radius-pill': corner >= 24 ? '999px' : `${corner}px`, '--accent': colours[colour],
+    '--fd-radius-md': `${corner}px`, '--fd-radius-lg': `${Math.round(corner * 1.5)}px`,
+    '--fd-radius-pill': corner >= 24 ? '999px' : `${corner}px`, '--fd-accent': colours[colour],
   } as React.CSSProperties;
   return (
     <div className="custom-ui">

@@ -1,6 +1,6 @@
 {
   "name": "@fruit-labs/design-mcp",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "MCP server for Fruit Design: search components, read props, examples and tokens.",
   "license": "MIT",
   "author": "Fruit Labs",
@@ -23,6 +23,7 @@
   "files": [
     "bin",
     "src",
+    "data",
     "README.md",
     "LICENSE"
   ],
@@ -33,10 +34,12 @@
     "access": "public"
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "prepublishOnly": "node -e \"require('fs').accessSync('data/version.json')\""
   },
   "devDependencies": {
-    "@modelcontextprotocol/sdk": "^1"
+    "@modelcontextprotocol/sdk": "^1",
+    "typescript": "^5.9.3"
   },
   "keywords": [
     "mcp",

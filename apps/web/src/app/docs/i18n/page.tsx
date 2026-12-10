@@ -25,7 +25,7 @@ export default function I18n() {
         <li>The key of each message is the English text the component shows. Untranslated keys stay English.</li>
         <li><code>{'{name}'}</code> and <code>{'{n}'}</code> are replaced with values.</li>
         <li>Text you pass as props, such as labels and options, is yours to translate.</li>
-        <li><code>locale</code> sets month names, weekdays, dates and number formats. Calendar weeks start on Monday.</li>
+        <li><code>locale</code> sets month names, weekdays, dates and number formats. Calendar weeks start as they do in that locale; without one, on Monday.</li>
         <li>Layout follows <code>dir</code>. Charts, code and one-time codes stay left-to-right.</li>
         <li>No translations are bundled.</li>
       </ul>

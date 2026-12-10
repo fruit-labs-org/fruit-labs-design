@@ -3,7 +3,8 @@ import { test, expect } from '@playwright/test';
 let errors;
 test.beforeEach(({ page }) => {
   errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
+  // WebKit reports fetches cancelled by a navigation as page errors.
+  page.on('pageerror', (e) => { if (!e.message.includes('due to access control checks')) errors.push(e.message); });
 });
 test.afterEach(() => expect(errors).toEqual([]));
 
@@ -16,12 +17,12 @@ const open = async (page, slug) => {
 
 test('select: pick with mouse and keyboard', async ({ page }) => {
   const p = await open(page, 'select');
-  await p.getByRole('option', { name: /Jia Song/ }).click();
+  await page.getByRole('option', { name: /Jia Song/ }).click();
   await expect(p.getByText('Jia Song')).toBeVisible();
   await p.getByRole('combobox').first().press('ArrowDown');
-  await expect(p.getByRole('listbox')).toBeVisible();
+  await expect(page.getByRole('listbox')).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(p.getByRole('listbox')).toHaveCount(0);
+  await expect(page.getByRole('listbox')).toHaveCount(0);
 });
 
 test('switch and checkbox toggle', async ({ page }) => {
@@ -64,11 +65,11 @@ test('stepper counts and respects the minimum', async ({ page }) => {
 
 test('menu closes on Escape and reopens', async ({ page }) => {
   const p = await open(page, 'menu');
-  await expect(p.getByRole('menu')).toBeVisible();
-  await p.getByRole('menuitem').first().press('Escape');
-  await expect(p.getByRole('menu')).toHaveCount(0);
+  await expect(page.getByRole('menu')).toBeVisible();
+  await page.getByRole('menuitem').first().press('Escape');
+  await expect(page.getByRole('menu')).toHaveCount(0);
   await p.getByRole('button', { name: 'More actions' }).click();
-  await expect(p.getByRole('menu')).toBeVisible();
+  await expect(page.getByRole('menu')).toBeVisible();
 });
 
 test('toast appears', async ({ page }) => {
@@ -104,13 +105,12 @@ test('theme choice persists', async ({ page }) => {
 test('theme builder updates the CSS and preview', async ({ page }) => {
   await page.goto('/themes/');
   await page.getByRole('button', { name: 'Grape' }).click();
-  await expect(page.locator('pre').filter({ hasText: '--accent: #7A4DFF;' })).toBeVisible();
-  await expect(page.locator('.themed')).toHaveAttribute('style', /--accent: ?#7A4DFF/);
+  await expect(page.locator('pre').filter({ hasText: '--fd-accent: #7A4DFF;' })).toBeVisible();
+  await expect(page.locator('.themed')).toHaveAttribute('style', /--fd-accent: ?#7A4DFF/);
 });
 
 test('theme builder language translates the preview and the export', async ({ page }) => {
   await page.goto('/theme-builder/');
-  await page.getByRole('button', { name: 'Text', exact: true }).click();
   await page.getByRole('combobox', { name: /Preview language/ }).click();
   await page.getByRole('option', { name: /Tamil/ }).click();
   const canvas = page.locator('.tb-canvas');
@@ -119,8 +119,25 @@ test('theme builder language translates the preview and the export', async ({ pa
   await page.getByRole('combobox', { name: /Preview language/ }).click();
   await page.getByRole('option', { name: /Arabic/ }).click();
   await expect(canvas).toHaveAttribute('dir', 'rtl');
+  await page.getByRole('combobox', { name: /Preview page/ }).click();
+  await page.getByRole('option', { name: 'Team table' }).click();
+  await expect(canvas.getByRole('heading', { name: 'الفريق' })).toBeVisible();
+  await expect(canvas.getByText('الهندسة')).toBeVisible();
   await page.getByRole('button', { name: 'Export' }).click();
   await expect(page.locator('pre').filter({ hasText: 'LocaleProvider locale="ar" dir="rtl"' })).toBeVisible();
+});
+
+test('right-to-left: table checkboxes and list rows keep their spacing', async ({ page }) => {
+  await page.goto('/docs/i18n/');
+  const gap = await page.evaluate(() => {
+    const el = document.createElement('div');
+    el.dir = 'rtl';
+    el.innerHTML = '<table class="fd-table"><tbody><tr><td class="fd-cell-check">x</td></tr></tbody></table><div class="fd-row"><div class="fd-row-main">x</div></div>';
+    document.body.append(el);
+    const css = (s) => getComputedStyle(el.querySelector(s));
+    return [css('.fd-cell-check').paddingRight, css('.fd-row-main').paddingLeft];
+  });
+  expect(gap).toEqual(['20px', '16px']);
 });
 
 test('right-to-left: translated, mirrored, arrow keys reversed', async ({ page }) => {
@@ -155,23 +172,23 @@ test('date range: click, hover preview, drag both ways, one day', async ({ page 
   await page.clock.setFixedTime(new Date('2026-01-15T10:00:00'));
   const p = await open(page, 'date-picker');
   const trigger = p.locator('.fd-select-trigger');
-  const day = (n) => p.getByRole('button', { name: `Jan ${String(n).padStart(2, '0')} 2026` });
+  const day = (n) => page.getByRole('button', { name: `Jan ${String(n).padStart(2, '0')} 2026` });
 
   await trigger.click();
   await day(5).click();
   await day(8).hover();
-  await expect(p.locator('.fd-cal-day--range')).toHaveCount(2);
-  await expect(p.locator('.fd-cal-day--preview')).toHaveText('8');
+  await expect(page.locator('.fd-cal-day--range')).toHaveCount(2);
+  await expect(page.locator('.fd-cal-day--preview')).toHaveText('8');
   await day(8).click();
-  await expect(p.locator('.fd-cal')).toHaveCount(0);
+  await expect(page.locator('.fd-cal')).toHaveCount(0);
   await expect(trigger).toContainText(/Jan 5.*Jan 8|5 Jan.*8 Jan/);
 
   // Drag backwards: the range shows while dragging and the dates end up in order.
   await trigger.click();
-  await page.mouse.move(...(await dayBox(p, 'Jan 22 2026')));
+  await page.mouse.move(...(await dayBox(page, 'Jan 22 2026')));
   await page.mouse.down();
-  await page.mouse.move(...(await dayBox(p, 'Jan 13 2026')), { steps: 8 });
-  await expect(p.locator('.fd-cal-day--range')).toHaveCount(8);
+  await page.mouse.move(...(await dayBox(page, 'Jan 13 2026')), { steps: 8 });
+  await expect(page.locator('.fd-cal-day--range')).toHaveCount(8);
   await page.mouse.up();
   await expect(trigger).toContainText(/Jan 13.*Jan 22|13 Jan.*22 Jan/);
 
@@ -179,7 +196,7 @@ test('date range: click, hover preview, drag both ways, one day', async ({ page 
   await trigger.click();
   await day(9).click();
   await day(9).click();
-  await expect(p.locator('.fd-cal')).toHaveCount(0);
+  await expect(page.locator('.fd-cal')).toHaveCount(0);
   await expect(trigger).not.toContainText('–');
 
   // Keyboard still works after a drag.
@@ -196,13 +213,13 @@ test('date picker: one date', async ({ page }) => {
   await page.goto('/components/date-picker/');
   const p = page.locator('main .preview').nth(1);
   await p.locator('.fd-select-trigger').click();
-  await p.getByRole('button', { name: 'Jan 20 2026' }).click();
+  await page.getByRole('button', { name: 'Jan 20 2026' }).click();
   await expect(p.locator('.fd-select-trigger')).toContainText('20');
 });
 
 test('corners follow the radius tokens', async ({ page }) => {
   const p = await open(page, 'calendar');
-  await page.addStyleTag({ content: ':root{--radius-xs:0px;--radius-sm:0px;--radius-md:0px;--radius-lg:0px;--radius-xl:0px}' });
+  await page.addStyleTag({ content: ':root{--fd-radius-xs:0px;--fd-radius-sm:0px;--fd-radius-md:0px;--fd-radius-lg:0px;--fd-radius-xl:0px}' });
   await expect(p.locator('.fd-cal')).toHaveCSS('border-radius', '0px');
 });
 
@@ -222,4 +239,112 @@ test('narrow screens: strength text sits under full-width bars, nothing sticks o
     });
     expect(out).toEqual([]);
   }
+});
+
+/** The element is the topmost thing at its own centre and corners: nothing clips or covers it. */
+const unclipped = (locator) => locator.evaluate((el) => {
+  const r = el.getBoundingClientRect();
+  return [[r.left + 4, r.top + r.height / 2], [r.right - 4, r.top + r.height / 2], [r.left + r.width / 2, r.bottom - 4]]
+    .every(([x, y]) => el.contains(document.elementFromPoint(x, y)));
+});
+
+test('portals: popups escape overflow hidden and transform, and focus returns', async ({ page }) => {
+  await page.goto('/__fixtures__/portals/');
+  const trigger = page.getByRole('button', { name: 'Actions' });
+  await trigger.click();
+  await expect(page.getByRole('menuitem', { name: 'Rename' })).toBeFocused();
+  expect(await unclipped(page.getByRole('menu'))).toBe(true);
+  const [t, m] = await Promise.all([trigger.boundingBox(), page.getByRole('menu').boundingBox()]);
+  await expect.poll(async () => Math.abs((await page.getByRole('menu').boundingBox()).x - t.x)).toBeLessThan(2); // after the open animation
+  expect(m.y).toBeGreaterThanOrEqual(t.y + t.height);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+
+  const select = page.getByRole('combobox', { name: 'Fruit' });
+  await select.click();
+  expect(await unclipped(page.getByRole('listbox'))).toBe(true);
+  await page.getByRole('option', { name: 'Plum' }).click();
+  await expect(select).toHaveText(/Plum/);
+  await expect(select).toBeFocused();
+
+  await page.getByRole('button', { name: 'Tip' }).hover();
+  const tip = page.getByRole('tooltip');
+  await expect(tip).toHaveCSS('opacity', '1');
+  const [tb, bb] = await Promise.all([tip.boundingBox(), page.getByRole('button', { name: 'Tip' }).boundingBox()]);
+  expect(tb.y + tb.height).toBeLessThanOrEqual(bb.y);
+});
+
+test('portals: select inside a modal, stacked modals and Escape one at a time', async ({ page }) => {
+  await page.goto('/__fixtures__/portals/');
+  // Opened from the keyboard: Safari does not focus a button on a mouse click, so there would be nothing to return to.
+  const open = page.getByRole('button', { name: 'Open modal' });
+  await open.press('Enter');
+  const first = page.getByRole('dialog', { name: 'First' });
+  expect(await unclipped(first)).toBe(true);
+  expect(await page.locator('#behind').evaluate((el) => !!el.closest('[inert]'))).toBe(true);
+  await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
+
+  await page.getByRole('combobox', { name: 'Size' }).click();
+  expect(await unclipped(page.getByRole('listbox'))).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('listbox')).toHaveCount(0);
+  await expect(first).toBeVisible();
+
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'Inside popover' }).click();
+  await expect(page.getByRole('dialog', { name: 'More' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(first).toBeVisible();
+
+  const second = page.getByRole('button', { name: 'Open second' });
+  await second.press('Enter');
+  await expect(page.getByRole('dialog', { name: 'Second' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: 'Second' })).toHaveCount(0);
+  await expect(first).toBeVisible();
+  await expect(second).toBeFocused();
+  await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
+  await page.keyboard.press('Escape');
+  await expect(first).toHaveCount(0);
+  await expect(open).toBeFocused();
+  await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden');
+  expect(await page.locator('[inert]').count()).toBe(0);
+});
+
+test('tailwind v4: its radius, shadow and font are untouched, and its classes override ours', async ({ page }) => {
+  await page.goto('/__fixtures__/tailwind/');
+  const plain = page.locator('#plain');
+  await expect(plain).toHaveCSS('border-radius', '6px');
+  await expect(plain).toHaveCSS('box-shadow', /rgba\(0, 0, 0, 0\.1\) 0px 4px 6px -1px/);
+  await expect(plain).toHaveCSS('font-family', /system-ui|-apple-system/);
+  await expect(plain).not.toHaveCSS('font-family', /DM Sans/); // Fruit's --fd-font-sans does not leak into font-sans
+  const own = page.getByRole('button', { name: 'Fruit' }), over = page.getByRole('button', { name: 'Overridden' });
+  // Preflight does not strip the component…
+  await expect(own).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(own).not.toHaveCSS('border-radius', '0px');
+  // …and utilities beat it.
+  await expect(over).toHaveCSS('border-radius', '0px');
+  expect(await over.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(await own.evaluate((el) => getComputedStyle(el).backgroundColor));
+  await expect(page.getByTestId('card')).toHaveCSS('padding', '0px');
+});
+
+test('skip link is first and moves focus to the content', async ({ page, browserName }) => {
+  await page.goto('/docs/security/');
+  // Safari only tabs to links with Option held.
+  await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#main')).toBeFocused();
+});
+
+test('ThemeProvider remembers the choice under storageKey', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/__fixtures__/theme/');
+  await page.getByRole('button', { name: 'light' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  expect(await page.evaluate(() => localStorage.getItem('my-theme'))).toBe('dark');
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'dark' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });

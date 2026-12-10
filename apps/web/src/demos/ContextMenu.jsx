@@ -37,11 +37,11 @@ export default function Demo() {
         style={{
           height: 250,
           borderRadius: 18,
-          border: '1.5px dashed var(--label-3)',
+          border: '1.5px dashed var(--fd-label-3)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          color: 'var(--label-2)',
+          color: 'var(--fd-label-2)',
         }}
       >
         Right-click here

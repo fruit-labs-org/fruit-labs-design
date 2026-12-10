@@ -9,7 +9,7 @@ export default function Demo() {
         style={{
           height: 40,
           borderRadius: 12,
-          background: 'var(--fill)',
+          background: 'var(--fd-fill)',
         }}
       />
     </Container>

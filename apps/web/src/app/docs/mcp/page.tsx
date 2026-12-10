@@ -37,11 +37,18 @@ export default function Mcp() {
           </tbody>
         </table>
       </div>
+      <p>Every tool takes an optional <code>version</code>. The local server uses the <code>@fruit-labs/design</code> version installed in your project. Each release is also at <code>/api/v/&lt;version&gt;/</code>.</p>
+      <h2>Offline, limits and access</h2>
+      <ul>
+        <li>The local server ships with a copy of the docs. It uses the network only to look for newer ones, and works without it.</li>
+        <li>The remote server takes requests up to 64&nbsp;KB and about 2 a second per IP address.</li>
+        <li>It allows any origin (<code>Access-Control-Allow-Origin: *</code>) on purpose: it only reads public docs, uses no cookies and keeps no data, so another site can do nothing with it that it could not do directly.</li>
+      </ul>
       <h2>Updates</h2>
       <ul>
         <li>Component docs are read from this site, so new releases appear without any change on your side.</li>
         <li>The remote server updates when the site is deployed. The local one uses <code>@latest</code> and updates when your agent restarts it.</li>
-        <li><code>get_changelog</code> tells your agent whether your installed library is behind. It updates the library, checks your app, and tells you what changed. To be asked first, say so in your AGENTS.md.</li>
+        <li><code>get_changelog</code> tells your agent whether your installed library is behind. It tells you when there is a newer version; it upgrades on its own only if your project rules say so.</li>
       </ul>
     </>
   );

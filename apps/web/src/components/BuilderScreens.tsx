@@ -125,7 +125,7 @@ function Checkout() {
       <Card title="Order">
         <List><ListRow title="Pro plan" value="$12" /><ListRow title="Total" value="$12" /></List>
         <Stack gap={3}>
-          <Checkbox label="I accept the terms" />
+          <Checkbox>I accept the terms</Checkbox>
           <Button block>Place order</Button>
         </Stack>
       </Card>

@@ -10,19 +10,41 @@ const file = ts.createSourceFile('types.ts', readFileSync(join(lib, 'types.ts'),
 const interfaces = new Map(file.statements.filter(ts.isInterfaceDeclaration).map((n) => [n.name.text, n]));
 const components = JSON.parse(readFileSync(join(web, 'src/content/components.json'), 'utf8'));
 
+const aliases = new Map(file.statements.filter(ts.isTypeAliasDeclaration).map((n) => [n.name.text, n.type]));
+const row = (m) => ({
+  name: m.name.getText(),
+  type: m.type.getText().replace(/\s+/g, ' '),
+  required: !m.questionToken,
+  note: (m.getSourceFile().text.slice(m.end).match(/^;?[ \t]*\/\/[ \t]*(.+)/)?.[1] ?? '').trim(),
+});
+// `type XProps = XBaseProps & ({ ... } | { ... })`: the base members, then each union member with its types joined.
+const union = (node) => {
+  const [base, branches] = node.types;
+  const out = rows(base.typeName.getText());
+  const merged = new Map();
+  for (const branch of branches.type.types)
+    for (const m of branch.members.filter(ts.isPropertySignature)) {
+      const r = row(m);
+      const seen = merged.get(r.name);
+      if (!seen) merged.set(r.name, { ...r, types: new Set([r.type]) });
+      else { seen.types.add(r.type); seen.required &&= r.required; }
+    }
+  return { inherits: out.inherits, props: [...[...merged.values()].map(({ types, ...r }) => ({ ...r, type: [...types].map((t) => (types.size > 1 && t.includes('=>') ? `(${t})` : t)).join(' | ') })), ...out.props] };
+};
 const rows = (name) => {
+  const alias = aliases.get(name);
+  if (alias && ts.isIntersectionTypeNode(alias)) return union(alias);
   const node = interfaces.get(name);
   if (!node) return null;
   const inherits = node.heritageClauses?.flatMap((c) => c.types.map((t) => t.getText())) ?? [];
-  return {
-    inherits,
-    props: node.members.filter(ts.isPropertySignature).map((m) => ({
-      name: m.name.getText(),
-      type: m.type.getText().replace(/\s+/g, ' '),
-      required: !m.questionToken,
-      note: (m.getSourceFile().text.slice(m.end).match(/^;?[ \t]*\/\/[ \t]*(.+)/)?.[1] ?? '').trim(),
-    })),
-  };
+  const own = node.members.filter(ts.isPropertySignature).map(row);
+  // Members of a base interface in this file belong to the component too (native attributes are only named).
+  for (const base of inherits.filter((b) => interfaces.has(b) && !/^(Native|Svg)Attributes/.test(b))) {
+    const from = rows(base);
+    own.push(...from.props.filter((p) => !own.some((o) => o.name === p.name)));
+    inherits.splice(inherits.indexOf(base), 1, ...from.inherits);
+  }
+  return { inherits, props: own };
 };
 const alias = { Combobox: 'AutocompleteProps' };
 const props = Object.fromEntries(components.map((c) => [c.name, rows(alias[c.name] ?? `${c.name}Props`)]).filter(([, v]) => v));

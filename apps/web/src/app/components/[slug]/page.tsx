@@ -81,7 +81,7 @@ export default async function ComponentPage(props: Params) {
               </tbody>
             </table>
           </div>
-          {api.inherits.length > 0 && <p>Also accepts everything in <code>{api.inherits.join(', ')}</code>.</p>}
+          {api.inherits.length > 0 && <p>Also accepts a <code>ref</code> and the native attributes of the element it renders, such as <code>id</code>, <code>name</code>, <code>aria-*</code> and <code>data-*</code>.</p>}
         </>
       )}
       <p><a href={`${REPO}/blob/main/apps/web/src/demos/${c.name}.jsx`}>Edit this example on GitHub</a></p>

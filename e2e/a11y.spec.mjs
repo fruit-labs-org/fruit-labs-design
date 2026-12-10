@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { components } from './components.mjs';
 
-const pages = ['/', '/components/', '/docs/installation/', '/themes/', '/docs/i18n/', '/docs/custom-styles/', '/docs/mcp/', '/templates/', ...['dashboard', 'ai-chat', 'sign-in', 'settings', 'pricing', 'onboarding'].map((t) => `/templates/${t}/`), ...components.map((c) => `/components/${c.slug}/`)];
+const pages = ['/', '/components/', '/docs/installation/', '/themes/', '/docs/i18n/', '/docs/custom-styles/', '/docs/mcp/', ...['nextjs', 'tailwind', 'testing', 'accessibility', 'security', 'migration'].map((p) => `/docs/${p}/`), '/templates/', ...['dashboard', 'ai-chat', 'sign-in', 'settings', 'pricing', 'onboarding'].map((t) => `/templates/${t}/`), ...components.map((c) => `/components/${c.slug}/`)];
 for (const scheme of ['light', 'dark']) {
   for (const path of pages) {
     test(`a11y ${scheme} ${path}`, async ({ page }) => {

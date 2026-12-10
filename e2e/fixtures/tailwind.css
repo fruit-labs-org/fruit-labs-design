@@ -1,0 +1,3 @@
+/* What the docs tell Tailwind v4 apps to write. */
+@layer theme, base, fruit, components, utilities;
+@import "tailwindcss";

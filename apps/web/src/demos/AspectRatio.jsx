@@ -12,7 +12,7 @@ export default function Demo() {
       <AspectRatio ratio={16 / 9}>
         <div
           style={{
-            background: 'var(--fruit-grape)',
+            background: 'var(--fd-fruit-grape)',
           }}
         />
       </AspectRatio>

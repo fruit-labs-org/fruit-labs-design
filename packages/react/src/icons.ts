@@ -1,7 +1,7 @@
 'use client';
 import * as React from 'react';
 import type { IconProps } from './types';
-import { cx } from './utils';
+import { attrs, cx } from './utils';
 
 // Element creation is left loose; the public prop types live in types.ts.
 const h: any = React.createElement;
@@ -26,13 +26,13 @@ var PATHS = {
   mail: 'M4 6h16v12H4zM4 7l8 6 8-6', play: 'M8 5v14l11-7z', music: 'M9 18V5l11-2v13M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM20 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z',
   file: 'M6 3h8l4 4v14H6zM14 3v4h4', logout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10', menu: 'M4 7h16M4 12h16M4 17h16', eye: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', eyeOff: 'M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2', clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', tag: 'M3 12V3h9l9 9-9 9zM7.5 7.5h.01', folder: 'M3 6h6l2 2h10v11H3z', table: 'M4 5h16v14H4zM4 10h16M10 10v9'
 };
-function Icon(props: IconProps) {
+const Icon = React.forwardRef<SVGSVGElement, IconProps>(function Icon(props, ref) {
   var size = props.size || 20, sw = props.strokeWidth || (props.name === 'ellipsis' ? 3 : 2);
   var d = PATHS[props.name] || PATHS.info;
   var label = props.label;
-  return h('svg', { className: cx('fd-icon', /^chevron(Left|Right)$/.test(props.name) && 'fd-icon--flip', props.className), width: size, height: size, viewBox: '0 0 24 24', fill: props.name === 'play' ? 'currentColor' : 'none', stroke: 'currentColor', strokeWidth: sw, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': label ? undefined : 'true', role: label ? 'img' : undefined, 'aria-label': label, style: props.style }, h('path', { d: d }));
-}
-Icon.names = Object.keys(PATHS);
+  return h('svg', attrs(props, { ref: ref, style: props.style, className: cx('fd-icon', /^chevron(Left|Right)$/.test(props.name) && 'fd-icon--flip', props.className), width: size, height: size, viewBox: '0 0 24 24', fill: props.name === 'play' ? 'currentColor' : 'none', stroke: 'currentColor', strokeWidth: sw, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': label ? undefined : 'true', role: label ? 'img' : undefined, 'aria-label': label }, ['name']), h('path', { d: d }));
+});
+const IconWithNames = Object.assign(Icon, { names: Object.keys(PATHS) });
 function ic(x, size) { return typeof x === 'string' ? h(Icon, { name: x, size: size || 18 }) : x; }
 
-export { Icon, PATHS, ic };
+export { IconWithNames as Icon, PATHS, ic };

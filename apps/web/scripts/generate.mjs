@@ -1,7 +1,8 @@
 // Writes the static machine-readable files: shadcn registry (/r), MCP data (/api), llms.txt, sitemap.
-import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync, readdirSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { splitCss } from './split-css.mjs';
 
 const web = fileURLToPath(new URL('..', import.meta.url));
 const lib = join(web, '../../packages/react');
@@ -27,7 +28,8 @@ const deps = (mod, seen = new Set()) => {
   for (const [, d] of read(join(lib, `src/${mod}.ts`)).matchAll(/from '\.\/([\w-]+)'/g)) deps(d, seen);
   return seen;
 };
-const file = (path, target, header = '') => ({ path: target, target, type: 'registry:file', content: header + read(path) });
+const libVersion = JSON.parse(read(join(lib, 'package.json'))).version;
+const file = (path, target, header = '') => ({ path: target, target, type: 'registry:file', content: header + read(path).replace('(the version is added at build)', `v${libVersion}`) });
 const item = (name, title, description, extra) => ({
   $schema: 'https://ui.shadcn.com/schema/registry-item.json', name, type: 'registry:component', title, description, ...extra,
 });
@@ -53,11 +55,34 @@ const all = item('all', 'Fruit Design', 'Every component, with styles and types.
 write('r/all.json', all);
 index.push(all);
 
+// Components bring their own CSS. What more than one of them uses is in fruit-base, so adding a second one overwrites nothing.
+const BASE = ['utils', 'locale', 'types'];
+const baseModules = [...new Set(BASE.flatMap((m) => [...deps(m)]))];
+const sources = Object.fromEntries(allModules.map((m) => [m, read(join(lib, `src/${m}.ts`))]));
+const css = splitCss(read(join(lib, 'styles/fruit.css')), sources, baseModules);
+const text = (name, content) => ({ path: `components/fruit/${name}`, target: `components/fruit/${name}`, type: 'registry:file', content });
+const base = item('fruit-base', 'Fruit Design base', 'Shared utilities, types, tokens and base CSS.', {
+  files: [...moduleFiles(baseModules), styles.files[0], text('base.css', css.base)],
+});
+write('r/fruit-base.json', base);
+index.push(base);
+// utils is in every module's imports, but a module may not import it: each one pulls in the base CSS itself.
+const withCss = (mod) => {
+  const f = moduleFiles([mod])[0];
+  const imports = `import './tokens.css';\nimport './base.css';\n${css[mod] ? `import './${mod}.css';\n` : ''}`;
+  // 'use client' stays first.
+  const content = f.content.replace(/^(\/\/ @ts-nocheck\n)?('use client';\n)?/, (_, check = '', client = '') => check + client + imports);
+  return [{ ...f, content }, ...(css[mod] ? [text(`${mod}.css`, css[mod])] : [])];
+};
+
 const missing = [];
 for (const c of components) {
   const mod = moduleOf[c.name];
   if (!mod) { missing.push(c.name); continue; }
-  const it = item(c.slug, c.name, c.description, { files: [...moduleFiles([...deps(mod)]), ...styles.files] });
+  const it = item(c.slug, c.name, c.description, {
+    registryDependencies: [`${SITE}/r/fruit-base.json`],
+    files: [...deps(mod)].filter((m) => !baseModules.includes(m)).flatMap(withCss),
+  });
   write(`r/${c.slug}.json`, it);
   index.push(it);
 }
@@ -77,7 +102,12 @@ write('r/registry.json', {
   items: index.map(({ files, $schema, ...i }) => ({ ...i, files: files.map(({ content, ...f }) => f) })),
 });
 
-const code = (name) => read(join(web, `src/demos/${name}.jsx`)).replace(/^'use client';\n/, '');
+// Examples are plain components: an agent copies them as they are.
+const code = (name) => {
+  const source = read(join(web, `src/demos/${name}.jsx`)).replace(/^'use client';\n/, '');
+  if (/return \(function\b/.test(source)) throw new Error(`demos/${name}.jsx: write the component directly, not as return (function () {...})()`);
+  return source;
+};
 const propsData = JSON.parse(read(join(web, 'src/generated/props.json')));
 const examplesData = JSON.parse(read(join(web, 'src/generated/examples.json')));
 const propsText = (name) => propsData[name]?.props.map((p) => `${p.name}${p.required ? '' : '?'}: ${p.type};${p.note ? ` // ${p.note}` : ''}`).join('\n');
@@ -90,7 +120,7 @@ const doc = (c) => [
   `## Install\n\n\`\`\`bash\nnpx shadcn@latest add ${SITE}/r/${c.slug}.json\n\`\`\``,
 ].filter(Boolean).join('\n\n');
 
-write('api/components.json', components.map(({ name, slug, group, description }) => ({ name, slug, group, description })));
+write('api/components.json', components.map(({ name, slug, group, description, keywords }) => ({ name, slug, group, description, keywords })));
 for (const c of components)
   write(`api/components/${c.slug}.json`, { name: c.name, slug: c.slug, group: c.group, doc: doc(c) });
 const { version } = JSON.parse(read(join(lib, 'package.json')));
@@ -99,6 +129,24 @@ write('api/tokens.json', read(join(lib, '../tokens/tokens.json')));
 const customStyles = read(join(web, 'src/content/custom-styles.md'));
 write('api/custom-styles.json', { guide: customStyles });
 write('api/guide.json', { guide: read(join(web, 'src/content/guide.md')) });
+
+// Docs by version: /api/v/<version>/ holds earlier releases (apps/web/api-archive) and this one; /api/ is the latest.
+const current = ['version.json', 'components.json', 'tokens.json', 'guide.json', 'custom-styles.json', ...components.map((c) => `components/${c.slug}.json`)];
+const put = (dir, p, data) => {
+  mkdirSync(dirname(join(dir, p)), { recursive: true });
+  writeFileSync(join(dir, p), data);
+};
+const archive = join(web, 'api-archive');
+for (const f of readdirSync(archive).filter((f) => f.endsWith('.json')))
+  for (const [p, data] of Object.entries(JSON.parse(read(join(archive, f))))) put(join(pub, 'api/v', f.slice(0, -5)), p, JSON.stringify(data));
+// The stdio MCP package ships this snapshot, so it works offline.
+const snapshot = join(web, '../../packages/mcp/data');
+rmSync(snapshot, { recursive: true, force: true });
+for (const p of current) {
+  const data = read(join(pub, 'api', p));
+  put(join(pub, 'api/v', version), p, data);
+  put(snapshot, p, data);
+}
 
 // Token files for mobile apps, generated from the same tokens.json as the web CSS.
 const tokens = JSON.parse(read(join(lib, '../tokens/tokens.json')));
@@ -114,9 +162,9 @@ const toArgb = (v) => {
 };
 const colour = (t, theme) => (typeof t.value === 'string' ? t.value : t.value[theme]);
 const colours = tokens.color.tokens;
-// Some colours are aliases such as var(--accent): follow them.
+// Some colours are aliases such as var(--fd-accent): follow them.
 const resolve = (v, theme) => {
-  const m = v.match(/^var\(--([\w-]+)\)$/);
+  const m = v.match(/^var\(--fd-([\w-]+)\)$/);
   return m ? resolve(colour(colours.find((c) => c.name === m[1]), theme), theme) : v;
 };
 const sizes = [...tokens.spacing.tokens, ...tokens.radius.tokens].map((t) => [camel(t.name), px(t.value)]);
@@ -131,10 +179,10 @@ write('tokens/fruit_tokens.dart', [header, "import 'dart:ui';",
   `abstract final class FruitSize {\n${sizes.map(([n, v]) => `  static const double ${n} = ${v};`).join('\n')}\n}`, ''].join('\n\n'));
 write('tokens/tokens.json', tokens);
 
-write('llms.txt', `# Fruit Design\n\n> Calm, glassy, rounded React components and CSS, light and dark. MIT.\n\n- [Install and rules](${SITE}/llms-full.txt)\n\n## Components\n\n${components.map((c) => `- [${c.name}](${SITE}/api/components/${c.slug}.json): ${c.description}`).join('\n')}\n`);
+write('llms.txt', `# Fruit Design\n\n> Calm, glassy, rounded React components and CSS, light and dark. MIT.\n\n- [Install and rules](${SITE}/llms-full.txt)\n${[['nextjs', 'Next.js App Router'], ['tailwind', 'Tailwind CSS and shadcn/ui'], ['testing', 'Testing'], ['accessibility', 'Accessibility'], ['security', 'Security'], ['migration', 'Migrate from 0.5 to 0.6']].map(([p, t]) => `- [${t}](${SITE}/docs/${p}/)`).join('\n')}\n\n## Components\n\n${components.map((c) => `- [${c.name}](${SITE}/api/components/${c.slug}.json): ${c.description}`).join('\n')}\n`);
 write('llms-full.txt', [read(join(web, 'src/content/guide.md')), customStyles, ...components.map(doc)].join('\n\n---\n\n'));
 
-const pages = ['', 'components', ...['installation', 'theming', 'custom-styles', 'foundations', 'forms', 'agents', 'mcp', 'mobile', 'i18n'].map((p) => `docs/${p}`), ...components.map((c) => `components/${c.slug}`), 'trademark', 'changelog', 'templates', 'themes', 'theme-builder', ...JSON.parse(read(join(web, 'src/content/templates.json'))).map((t) => `templates/${t.slug}`)];
+const pages = ['', 'components', ...['installation', 'theming', 'custom-styles', 'foundations', 'forms', 'agents', 'mcp', 'mobile', 'i18n', 'nextjs', 'tailwind', 'testing', 'accessibility', 'security', 'migration'].map((p) => `docs/${p}`), ...components.map((c) => `components/${c.slug}`), 'trademark', 'changelog', 'templates', 'themes', 'theme-builder', ...JSON.parse(read(join(web, 'src/content/templates.json'))).map((t) => `templates/${t.slug}`)];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map((p) => `<url><loc>${SITE}/${p}${p ? '/' : ''}</loc></url>`).join('')}</urlset>\n`);
 write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log(`generated registry (${index.length}), api (${components.length}), llms.txt, sitemap`);

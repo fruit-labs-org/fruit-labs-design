@@ -1,6 +1,7 @@
 'use client';
 import * as React from 'react';
 import type { LocaleProviderProps } from './types';
+import { attrs } from './utils';
 
 const h: any = React.createElement;
 
@@ -17,11 +18,11 @@ function useLocale() {
   return { t, locale };
 }
 
-function LocaleProvider(props: LocaleProviderProps) {
+const LocaleProvider = React.forwardRef<HTMLDivElement, LocaleProviderProps>(function LocaleProvider(props, ref) {
   const value = React.useMemo(() => ({ locale: props.locale, messages: props.messages }), [props.locale, props.messages]);
-  const body = props.dir || props.locale ? h('div', { dir: props.dir, lang: props.locale, className: props.className }, props.children) : props.children;
+  const body = props.dir || props.locale ? h('div', attrs(props, { ref: ref, dir: props.dir, lang: props.locale, className: props.className }), props.children) : props.children;
   return h(LocaleContext.Provider, { value }, body);
-}
+});
 
 /** Read the direction at event time, so it follows `dir` on any ancestor. */
 const isRtl = (el: Element) => getComputedStyle(el).direction === 'rtl';

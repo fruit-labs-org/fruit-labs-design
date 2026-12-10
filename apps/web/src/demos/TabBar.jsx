@@ -10,7 +10,7 @@ export default function Demo() {
         padding: 24,
         borderRadius: 22,
         overflow: 'hidden',
-        background: 'var(--bg)',
+        background: 'var(--fd-bg)',
       }}
     >
       <TabBar

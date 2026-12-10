@@ -8,7 +8,7 @@ export function ComponentList() {
   const [q, setQ] = useState('');
   const match = (s: string) => s.toLowerCase().includes(q.trim().toLowerCase());
   const shown = groups
-    .map((g) => ({ ...g, items: g.items.filter((c) => match(`${c.name} ${c.description} ${g.group}`)) }));
+    .map((g) => ({ ...g, items: g.items.filter((c) => match(`${c.name} ${c.keywords ?? ''} ${c.description} ${g.group}`)) }));
   const total = shown.reduce((n, g) => n + g.items.length, 0);
   return (
     <>

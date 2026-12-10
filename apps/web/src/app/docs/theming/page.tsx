@@ -12,29 +12,36 @@ export default function Theming() {
       <p>Set <code>data-theme</code> on <code>html</code>. Without it, the tokens follow the operating system.</p>
       <Code>{`<html data-theme="dark">`}</Code>
       <h2>Your accent colour</h2>
-      <p>Override the accent tokens. Check that <code>--accent-ink</code> has 4.5:1 contrast on <code>--surface</code>.</p>
+      <p>Override the accent tokens. Check that <code>--fd-accent-ink</code> has 4.5:1 contrast on <code>--fd-surface</code>.</p>
       <Code>{`:root {
-  --accent: #7A4DFF;
-  --accent-ink: #6236E0;
-  --accent-tint: rgba(122, 77, 255, 0.12);
+  --fd-accent: #7A4DFF;
+  --fd-accent-ink: #6236E0;
+  --fd-accent-tint: rgba(122, 77, 255, 0.12);
 }`}</Code>
       <p>For border radius, fonts and more, see <a href="/docs/custom-styles/">Custom styles</a>.</p>
+      <h2>Remember the choice, without a flash</h2>
+      <p><code>ThemeProvider</code> stores the choice in <code>localStorage</code> under <code>fd-theme</code> (change it with <code>storageKey</code>; <code>null</code> stores nothing). <code>useTheme()</code> returns the current theme and a setter. With server rendering, put <code>themeScript</code> in <code>head</code> so the first paint already has the right theme.</p>
+      <Code>{`// app/layout.tsx (Next.js App Router)
+import { ThemeProvider } from '@fruit-labs/design';
+import { themeScript } from '@fruit-labs/design/theme-script'; // a server component can import this
+import '@fruit-labs/design/tokens.css';
+import '@fruit-labs/design/styles.css';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body>
+        <ThemeProvider>{children}</ThemeProvider>
+      </body>
+    </html>
+  );
+}`}</Code>
+      <p>Leave <code>theme</code> unset if people choose it in your app: a <code>theme</code> prop always wins. A custom key also needs <code>themeScript.replace('fd-theme', 'your-key')</code>.</p>
       <h2>Tailwind CSS</h2>
-      <Code>{`// tailwind.config.js
-export default {
-  darkMode: ['selector', '[data-theme="dark"]'],
-  theme: {
-    extend: {
-      colors: {
-        bg: 'var(--bg)', surface: 'var(--surface)', label: 'var(--label)', 'label-2': 'var(--label-2)',
-        separator: 'var(--separator)', accent: 'var(--accent)', 'accent-ink': 'var(--accent-ink)',
-        success: 'var(--success)', warning: 'var(--warning)', danger: 'var(--danger)',
-      },
-      borderRadius: { xs: '6px', sm: '10px', md: '14px', lg: '22px', xl: '30px' },
-      boxShadow: { card: 'var(--shadow-card)', float: 'var(--shadow-float)', modal: 'var(--shadow-modal)' },
-    },
-  },
-};`}</Code>
+      <p>See <a href="/docs/tailwind/">Tailwind CSS and shadcn/ui</a>.</p>
     </>
   );
 }
