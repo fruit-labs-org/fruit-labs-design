@@ -1,6 +1,7 @@
 'use client';
 export { Icon } from './icons';
 export { ThemeProvider, useTheme } from './theme';
+export { themeScript } from './theme-script';
 export { GlassPanel, Badge, CountBadge, Avatar, AvatarGroup, Kbd, Divider, Card, List, ListRow, StatTile } from './display';
 export { Button, IconButton, Spinner } from './actions';
 export { Switch, Checkbox, Radio, RadioGroup, SegmentedControl, Chip } from './selection';
@@ -10,7 +11,7 @@ export { Field, TextField, PasswordField, SearchField, Textarea } from './fields
 export { ColorPicker, Carousel, Rating, TreeView } from './media-and-pickers';
 export { DatePicker, Calendar, FileUpload, FileItem, Accordion } from './pickers-and-upload';
 export { Callout, Banner, Skeleton, EmptyState, Toast, Toaster, toast } from './feedback';
-export { Modal, ConfirmDialog, Drawer, Tooltip, Popover, Menu, CommandPalette, useHotkey } from './overlays';
+export { Modal, Modal as Dialog, ConfirmDialog, ConfirmDialog as AlertDialog, Drawer, Tooltip, Popover, Menu, CommandPalette, useHotkey } from './overlays';
 export { Tabs, Breadcrumbs, Steps, Pagination, AppHeader, Sidebar, TabBar } from './navigation';
 export { Table } from './data';
 export { Link, CopyButton, CodeBlock, Timeline } from './content';
@@ -21,5 +22,6 @@ export { Toggle, ToggleGroup, ButtonGroup } from './toggles-and-groups';
 export { ContextMenu, HoverCard, Menubar } from './more-overlays';
 export { BarChart, LineChart, DonutChart, Sparkline } from './charts';
 export { LocaleProvider, useLocale } from './locale';
-export const version = '0.5.2';
+export { PortalProvider } from './portal';
+export const version = '0.6.0';
 export type * from './types';

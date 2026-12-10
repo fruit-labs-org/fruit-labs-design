@@ -3,7 +3,7 @@ import * as React from 'react';
 import { useLocale } from './locale';
 import type { FieldProps, PasswordFieldProps, SearchFieldProps, TextFieldProps, TextareaProps } from './types';
 import { Icon, PATHS, ic } from './icons';
-import { cx, rest } from './utils';
+import { attrs, cx, rest } from './utils';
 
 // Element creation is left loose; the public prop types live in types.ts.
 const h: any = React.createElement;
@@ -12,15 +12,15 @@ const Fragment = React.Fragment;
 const useId = React.useId || function () { const r = React.useRef('fd' + Math.random().toString(36).slice(2, 8)); return r.current; };
 
 /* ---------- Fields ---------- */
-function Field(props: FieldProps) {
+const Field = React.forwardRef<HTMLDivElement, FieldProps>(function Field(props, ref) {
   var id = useId();
   var child = typeof props.children === 'function' ? props.children(props.id || id) : props.children;
-  return h('div', { className: cx('fd-field', props.className), style: props.style },
+  return h('div', attrs(props, { ref: ref, className: cx('fd-field', props.className) }, ['id']),
     props.label && h('label', { className: 'fd-field-label', htmlFor: props.id || id }, props.label, props.required && h('span', { className: 'fd-req', 'aria-hidden': 'true' }, ' *'), props.optional && h('span', { className: 'fd-opt' }, ' (optional)')),
     child,
     props.error ? h('span', { className: 'fd-field-help fd-field-help--error', role: 'alert' }, h(Icon, { name: 'warning', size: 14 }), props.error)
       : props.hint && h('span', { className: 'fd-field-help' }, props.hint));
-}
+});
 function affix(x) { return x === undefined || x === null ? null : h('span', { className: 'fd-affix' }, typeof x === 'string' && PATHS[x] ? h(Icon, { name: x, size: 18 }) : x); }
 function inputShell(props: any, control: any, extra?: any) {
   return h('div', { className: cx('fd-input', props.size === 'sm' && 'fd-input--sm', props.size === 'lg' && 'fd-input--lg', props.pill && 'fd-input--pill', props.error && 'fd-input--invalid', props.disabled && 'fd-input--disabled', props.prefixAddon && 'fd-input--pre', props.suffixAddon && 'fd-input--post', extra) },
@@ -32,8 +32,8 @@ function strength(pw) {
   var s = 0; if (!pw) return 0; if (pw.length >= 8) s++; if (pw.length >= 12) s++; if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) s++; if (/\d/.test(pw)) s++; if (/[^A-Za-z0-9]/.test(pw)) s++;
   return Math.min(4, Math.max(1, s - (pw.length < 8 ? 1 : 0)));
 }
-var STRENGTH = [null, ['Weak', 'var(--danger)'], ['Fair', 'var(--warning)'], ['Good', 'var(--accent)'], ['Strong', 'var(--success)']];
-function TextField(props: TextFieldProps) {
+var STRENGTH = [null, ['Weak', 'var(--fd-danger)'], ['Fair', 'var(--fd-warning)'], ['Good', 'var(--fd-accent)'], ['Strong', 'var(--fd-success)']];
+const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(function TextField(props, ref) {
   const { t: tr } = useLocale();
   var isPw = props.type === 'password';
   var showS = useState(false), show = showS[0];
@@ -50,18 +50,19 @@ function TextField(props: TextFieldProps) {
       props.clearable && value ? h('button', { type: 'button', className: 'fd-input-btn', 'aria-label': tr('Clear'), onClick: function () { valS[1](''); if (props.onValueChange) props.onValueChange(''); } }, h(Icon, { name: 'xmark', size: 14, strokeWidth: 2.6 })) : null,
       isPw && props.revealable !== false ? h('button', { type: 'button', className: 'fd-input-btn', 'aria-label': show ? tr('Hide password') : tr('Show password'), 'aria-pressed': show ? 'true' : 'false', onClick: function () { showS[1](!show); } }, h(Icon, { name: show ? 'eyeOff' : 'eye', size: 18 })) : null,
       props.trailing);
+    o.ref = ref;
     var shell = inputShell(Object.assign({}, props, { trailing: trailing }), h('input', o));
     if (!(isPw && props.showStrength)) return shell;
     var st = strength(value), meta = STRENGTH[st];
     return h(Fragment, null, shell, h('div', { className: 'fd-strength', 'aria-live': 'polite' },
-      h('div', { className: 'fd-strength-bars' }, [1, 2, 3, 4].map(function (i) { return h('span', { key: i, style: { background: i <= st && meta ? meta[1] : 'var(--fill-2)' } }); })),
+      h('div', { className: 'fd-strength-bars' }, [1, 2, 3, 4].map(function (i) { return h('span', { key: i, style: { background: i <= st && meta ? meta[1] : 'var(--fd-fill-2)' } }); })),
       h('span', null, meta ? 'Password strength: ' + meta[0] : 'Use 8+ characters with letters, numbers and symbols')));
   });
-}
-function PasswordField(props: PasswordFieldProps) {
-  const { t: tr } = useLocale(); return h(TextField, Object.assign({ label: tr('Password'), icon: 'lock' }, props, { type: 'password' })); }
+});
+const PasswordField = React.forwardRef<HTMLInputElement, PasswordFieldProps>(function PasswordField(props, ref) {
+  const { t: tr } = useLocale(); return h(TextField, Object.assign({ label: tr('Password'), icon: 'lock' }, props, { type: 'password', ref: ref })); });
 /* SearchField: optional tags (tokens) inside the field; Backspace removes the last tag */
-function SearchField(props: SearchFieldProps) {
+const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(function SearchField(props, ref) {
   const { t: tr } = useLocale();
   var o = rest(props, ['className', 'style', 'size', 'tags', 'onTagsChange', 'onClear', 'suggestions', 'onSearch']);
   var tags = props.tags || [];
@@ -74,23 +75,24 @@ function SearchField(props: SearchFieldProps) {
     if (e.key === 'Enter' && q && props.onTagsChange && props.tagOnEnter !== false) { e.preventDefault(); props.onTagsChange(tags.concat([q as any])); qS[1](''); }
     if (props.onKeyDown) props.onKeyDown(e);
   };
+  o.ref = ref;
   return h('div', { className: props.className, style: props.style },
     h('div', { className: cx('fd-input fd-input--pill fd-input--tags', props.size !== 'md' && 'fd-input--sm') }, h(Icon, { name: 'search', size: 18 }),
       tags.map(function (t, i) { var lab = typeof t === 'string' ? t : t.label; return h('span', { key: i, className: 'fd-tag' }, lab, props.onTagsChange && h('button', { type: 'button', className: 'fd-tag-x', 'aria-label': tr('Remove {name}', { name: lab }), onClick: function () { props.onTagsChange(tags.filter(function (_, j) { return j !== i; })); } }, h(Icon, { name: 'xmark', size: 11, strokeWidth: 2.8 }))); }),
       h('input', o),
       (q || tags.length) && (props.onClear || props.onTagsChange) ? h('button', { type: 'button', className: 'fd-input-btn', 'aria-label': tr('Clear search'), onClick: function () { qS[1](''); if (props.onTagsChange) props.onTagsChange([]); if (props.onClear) props.onClear(); } }, h(Icon, { name: 'xmark', size: 14, strokeWidth: 2.6 })) : null));
-}
-function Textarea(props: TextareaProps) {
+});
+const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(props, ref) {
   const { t: tr } = useLocale();
   var o = rest(props, ['label', 'hint', 'error', 'className', 'style', 'id', 'maxLength', 'showCount', 'size', tr('optional')]);
   var st = useState(String(props.value || props.defaultValue || '').length);
   return h(Field, { label: props.label, error: props.error, required: props.required, optional: props.optional, className: props.className, style: props.style, id: props.id,
     hint: (props.hint || props.showCount) ? h(Fragment, null, h('span', { style: { flex: 1 } }, props.hint), props.showCount && props.maxLength && h('span', null, st[0] + ' / ' + props.maxLength)) : null }, function (id) {
-    o.id = id; o.maxLength = props.maxLength; o.rows = o.rows || 3;
+    o.ref = ref; o.id = id; o.maxLength = props.maxLength; o.rows = o.rows || 3;
     var oc = o.onChange; o.onChange = function (e) { st[1](e.target.value.length); if (oc) oc(e); };
     if (props.error) o['aria-invalid'] = 'true'; if (props.required) o['aria-required'] = 'true';
     return inputShell({ error: props.error, size: props.size }, h('textarea', o), 'fd-input--textarea');
   });
-}
+});
 
 export { Field, PasswordField, STRENGTH, SearchField, TextField, Textarea, affix, inputShell, strength };

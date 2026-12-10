@@ -11,7 +11,7 @@ export default function Demo() {
           style={{
             height: 60,
             borderRadius: 14,
-            background: 'var(--fill)',
+            background: 'var(--fd-fill)',
           }}
         />
       ))}

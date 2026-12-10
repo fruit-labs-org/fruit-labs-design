@@ -25,7 +25,7 @@ npx shadcn@latest add https://design.fruitlabs.online/r/all.json
 - Never hand-roll a button, field, select, table, modal, menu, toast or chat UI that Fruit Design already has.
 - Never use native select, date, time, range, colour or number inputs. Use Select, DatePicker, TimePicker, Slider, ColorPicker, NumberInput.
 - Colours, spacing, radii and shadows come only from the CSS variables in tokens.css. No raw hex.
-- Accent-coloured text uses --accent-ink, never --accent.
+- Accent-coloured text uses --fd-accent-ink, never --fd-accent.
 - One filled (primary) Button per view. Destructive confirms use ConfirmDialog tone="danger".
 - Status always pairs colour with a word.
 - Glass (GlassPanel) only for things floating above content.
@@ -51,7 +51,7 @@ No native components. Use the token files: https://design.fruitlabs.online/token
 
 ## Updates and bugs
 
-At the start of UI work, compare the installed version (`npm ls @fruit-labs/design`) with get_changelog or https://design.fruitlabs.online/api/version.json. If it is older, update to @latest with the project's package manager without asking, then build and check the screens. If something breaks and the changelog gives no simple fix, go back to the old version and tell the user. Always tell the user what changed. If the project's own rules say to ask first or pin a version, follow those instead. Copied (shadcn) source is not updated by npm: show the diff before overwriting local changes. If a component has a bug, check the changelog first; otherwise draft an issue for https://github.com/fruit-labs-org/fruit-labs-design/issues and file it only if the user agrees. Do not patch files in node_modules.
+At the start of UI work, compare the installed version (`npm ls @fruit-labs/design`) with get_changelog or https://design.fruitlabs.online/api/version.json. If it is older, tell the user; upgrade only when they ask or the project's rules say to. After upgrading, build and check the screens, go back if something breaks and the changelog gives no simple fix, and say what changed. Copied (shadcn) source is not updated by npm: show the diff before overwriting local changes. If a component has a bug, check the changelog first; otherwise draft an issue for https://github.com/fruit-labs-org/fruit-labs-design/issues and file it only if the user agrees. Do not patch files in node_modules.
 
 ## Setup, languages and templates
 

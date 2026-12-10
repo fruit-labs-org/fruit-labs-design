@@ -8,7 +8,7 @@ export default function Demo() {
       style={{
         margin: 0,
         fontSize: 15,
-        color: 'var(--label)',
+        color: 'var(--fd-label)',
       }}
     >
       {'Read the '}

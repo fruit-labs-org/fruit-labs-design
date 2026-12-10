@@ -109,7 +109,7 @@ export default function Home() {
       <section className="block features">
         {features.map((f) => (
           <div className="card" key={f.title}>
-            <span className="tile" style={{ background: `var(--tile-${f.color})` }}><Icon name={f.icon} /></span>
+            <span className="tile" style={{ background: `var(--fd-tile-${f.color})` }}><Icon name={f.icon} /></span>
             <strong>{f.title}</strong>
             <p>{f.text}</p>
           </div>

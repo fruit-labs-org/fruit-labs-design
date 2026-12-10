@@ -128,18 +128,18 @@ export function colourVars(look: Look, mode: 'light' | 'dark'): Record<string, s
     strong: [`0 4px 12px rgba(0,0,0,${s(0.1)}), 0 26px 60px rgba(0,0,0,${s(0.18)})`, `0 20px 56px rgba(0,0,0,${s(0.26)})`],
   }[look.shadow];
   return {
-    '--bg': c.bg, '--surface': c.surface, '--surface-2': mix(c.surface, c.text, 0.05), '--surface-3': mix(c.surface, c.text, 0.1),
-    '--panel': c.panel, '--label': c.text, '--label-2': c.muted, '--label-3': mix(c.muted, c.surface, 0.2),
-    '--separator': c.line, '--fill': c.field, '--fill-2': mix(c.field, c.text, 0.08),
-    '--segment-selected': dark ? mix(c.surface, c.text, 0.25) : '#FFFFFF', '--toggle-off': mix(c.surface, c.text, 0.14),
-    '--accent': look.accent, '--on-accent': onColour(look.accent), '--accent-tint': rgba(look.accent, dark ? 0.2 : 0.12),
-    '--accent-ink': readable(look.accent, mix(dark ? c.surface : c.bg, look.accent, dark ? 0.2 : 0.14), toward),
-    '--chart-1': look.accent,
+    '--fd-bg': c.bg, '--fd-surface': c.surface, '--fd-surface-2': mix(c.surface, c.text, 0.05), '--fd-surface-3': mix(c.surface, c.text, 0.1),
+    '--panel': c.panel, '--fd-label': c.text, '--fd-label-2': c.muted, '--fd-label-3': mix(c.muted, c.surface, 0.2),
+    '--fd-separator': c.line, '--fd-fill': c.field, '--fd-fill-2': mix(c.field, c.text, 0.08),
+    '--fd-segment-selected': dark ? mix(c.surface, c.text, 0.25) : '#FFFFFF', '--fd-toggle-off': mix(c.surface, c.text, 0.14),
+    '--fd-accent': look.accent, '--fd-on-accent': onColour(look.accent), '--fd-accent-tint': rgba(look.accent, dark ? 0.2 : 0.12),
+    '--fd-accent-ink': readable(look.accent, mix(dark ? c.surface : c.bg, look.accent, dark ? 0.2 : 0.14), toward),
+    '--fd-chart-1': look.accent,
     ...Object.fromEntries((['success', 'warning', 'danger'] as const).flatMap((k) => [
-      [`--${k}`, c[k]], [`--${k}-ink`, readable(c[k], mix(dark ? c.surface : c.bg, c[k], dark ? 0.18 : 0.14), toward)], [`--${k}-tint`, rgba(c[k], dark ? 0.18 : 0.12)],
+      [`--fd-${k}`, c[k]], [`--fd-${k}-ink`, readable(c[k], mix(dark ? c.surface : c.bg, c[k], dark ? 0.18 : 0.14), toward)], [`--fd-${k}-tint`, rgba(c[k], dark ? 0.18 : 0.12)],
     ])),
-    '--glass': rgba(c.panel, Math.max(0.4, alpha - 0.2)), '--glass-strong': rgba(c.panel, alpha),
-    '--shadow-card': card, '--shadow-float': float,
+    '--fd-glass': rgba(c.panel, Math.max(0.4, alpha - 0.2)), '--fd-glass-strong': rgba(c.panel, alpha),
+    '--fd-shadow-card': card, '--fd-shadow-float': float,
   };
 }
 
@@ -148,14 +148,14 @@ export function shapeVars(look: Look): Record<string, string> {
   const r = look.radius;
   const pad = { compact: 16, comfortable: 24, spacious: 32 }[look.spacing];
   return {
-    '--radius-xs': px(r * 0.27), '--radius-sm': px(r * 0.45), '--radius-md': px(r * 0.64), '--radius-lg': px(r), '--radius-xl': px(r * 1.36),
+    '--fd-radius-xs': px(r * 0.27), '--fd-radius-sm': px(r * 0.45), '--fd-radius-md': px(r * 0.64), '--fd-radius-lg': px(r), '--fd-radius-xl': px(r * 1.36),
     '--button-radius': look.buttons === 'round' ? '999px' : px(r * 0.45),
     '--card-padding': px(pad), '--gap': px({ compact: 12, comfortable: 16, spacious: 24 }[look.spacing]),
     '--border-width': look.borders ? '1px' : '0px',
-    '--blur-glass': px(look.glass ? look.blur : 0),
+    '--fd-blur-glass': px(look.glass ? look.blur : 0),
     '--page-width': look.width >= FULL ? '100%' : px(look.width), '--sidebar-width': px(look.side),
     '--motion': { none: '0s', low: '.15s', medium: '.3s' }[look.motion],
-    '--font-sans': stack(look.font, LANGS[look.lang].font),
+    '--fd-font-sans': stack(look.font, LANGS[look.lang].font),
   };
 }
 
@@ -164,9 +164,9 @@ export function componentRules(look: Look, p = '') {
   const at = (sel: string) => `${p ? `${p} ` : 'html:root '}${sel}`;
   const rules = [
     `${at('.fd-btn')} { border-radius: var(--button-radius); transition-duration: var(--motion); }`,
-    `${at('.fd-card.fd-card')} { padding: var(--card-padding); border: var(--border-width) solid var(--separator); }`,
+    `${at('.fd-card.fd-card')} { padding: var(--card-padding); border: var(--border-width) solid var(--fd-separator); }`,
   ];
-  if (look.glass) rules.push(`${at('.fd-card.fd-card')} { background: var(--glass-strong); -webkit-backdrop-filter: blur(var(--blur-glass)) saturate(180%); backdrop-filter: blur(var(--blur-glass)) saturate(180%); }`);
+  if (look.glass) rules.push(`${at('.fd-card.fd-card')} { background: var(--fd-glass-strong); -webkit-backdrop-filter: blur(var(--fd-blur-glass)) saturate(180%); backdrop-filter: blur(var(--fd-blur-glass)) saturate(180%); }`);
   if (look.motion === 'none') rules.push(`${at('*')} { animation: none !important; transition: none !important; }`);
   return rules.join('\n');
 }
@@ -183,7 +183,7 @@ export function themeCss(look: Look) {
     block('[data-theme="dark"]', dark),
     `@media (prefers-color-scheme: dark) {\n${block(':root:not([data-theme])', dark)}\n}`,
     block(':root', shapeVars(look)),
-    `body { background: var(--bg); color: var(--label); font-family: var(--font-sans);${look.size === 100 ? '' : ` zoom: ${look.size / 100};`} }`,
+    `body { background: var(--fd-bg); color: var(--fd-label); font-family: var(--fd-font-sans);${look.size === 100 ? '' : ` zoom: ${look.size / 100};`} }`,
     componentRules(look),
   ].filter(Boolean).join('\n\n') + '\n';
 }

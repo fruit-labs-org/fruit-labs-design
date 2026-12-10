@@ -10,7 +10,7 @@ export default function Demo() {
         height: 170,
         borderRadius: 22,
         overflow: 'hidden',
-        background: 'var(--bg)',
+        background: 'var(--fd-bg)',
       }}
     >
       <div
@@ -19,7 +19,7 @@ export default function Demo() {
           width: 140,
           height: 140,
           borderRadius: '50%',
-          background: 'var(--fruit-tangerine)',
+          background: 'var(--fd-fruit-tangerine)',
           left: 30,
           top: -20,
         }}
@@ -30,7 +30,7 @@ export default function Demo() {
           width: 160,
           height: 160,
           borderRadius: '50%',
-          background: 'var(--fruit-grape)',
+          background: 'var(--fd-fruit-grape)',
           left: 200,
           top: 40,
         }}
@@ -41,7 +41,7 @@ export default function Demo() {
           width: 120,
           height: 120,
           borderRadius: '50%',
-          background: 'var(--fruit-kiwi)',
+          background: 'var(--fd-fruit-kiwi)',
           left: 420,
           top: -10,
         }}

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  Badge, Button, ColorPicker, Icon, LineChart, LocaleProvider, ListRow, List, Modal, Progress, SearchField, SegmentedControl, Select,
+  Badge, Button, ColorPicker, Icon, LineChart, LocaleProvider, PortalProvider, ListRow, List, Modal, Progress, SearchField, SegmentedControl, Select,
   Pagination, Slider, StatTile, Switch, TextField, toast, useLocale,
 } from '@fruit-labs/design';
 import { extraScreens } from './BuilderScreens';
@@ -523,6 +523,7 @@ function Canvas({ look, mode, screen, bar, device, width, height, ready }: { loo
       <div className="tb-fit" ref={box}>
         <div className="tb-screen" style={{ width: width * fit, height: height * fit }}>
           <div className="tb-canvas" lang={look.lang} dir={dir} data-theme={mode} data-nav={phone ? 'bottom' : look.nav} data-floating={look.layout === 'floating'} data-labels={phone ? 'both' : look.labels} data-phone={phone} data-device={device} data-public={isPublic(screen)} style={style}>
+            <PortalProvider container={false}>
             <LocaleProvider locale={look.lang === 'en' ? undefined : look.lang} messages={look.lang === 'en' ? undefined : { ...ui[look.lang], ...app[look.lang] }} className="tb-lang">
             <style>{componentRules(look, '.tb-canvas')}</style>
             {bar && (
@@ -539,6 +540,7 @@ function Canvas({ look, mode, screen, bar, device, width, height, ready }: { loo
               <div className="tb-page" key={`${look.lang}-${screen}`} ref={content}>{ready && (screen === 'dashboard' ? <Dashboard /> : <Screen />)}</div>
             </div>
             </LocaleProvider>
+            </PortalProvider>
           </div>
         </div>
       </div>

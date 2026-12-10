@@ -25,11 +25,11 @@ Override CSS variables after the Fruit Design styles:
 
 ```css
 :root {
-  --radius-md: 8px;    /* fields */
-  --radius-lg: 12px;   /* cards, tables, calendars */
-  --radius-pill: 8px;  /* buttons, chips, calendar days */
-  --accent: #7A4DFF;
-  --accent-ink: #6236E0;
+  --fd-radius-md: 8px;    /* fields */
+  --fd-radius-lg: 12px;   /* cards, tables, calendars */
+  --fd-radius-pill: 8px;  /* buttons, chips, calendar days */
+  --fd-accent: #7A4DFF;
+  --fd-accent-ink: #6236E0;
 }
 ```
 

@@ -21,16 +21,24 @@
 - [ ] After deploy: run the AI prompt in an empty project with Claude Code and one other agent
 - [ ] Compile fruit_tokens.dart in a Flutter project (not yet compiled)
 - [ ] Manual accessibility check with a screen reader (automated checks pass)
-- [ ] SECURITY.md, code of conduct, skip-to-content link
+- [x] SECURITY.md, code of conduct, skip-to-content link
+
+## Before releasing 0.6.0
+- [x] Portals, refs and types, CSS layers and --fd- tokens, table and forms, theme persistence, init, MCP, security headers, CI, consumer smoke tests, bundle budgets
+- [ ] Review and commit; run CI on GitHub (the new workflow has not run there yet)
+- [ ] `node apps/web/scripts/archive.mjs` after the final build
+- [ ] Publish @fruit-labs/design 0.6.0 and design-mcp 0.3.0; deploy
+- [ ] Enable private vulnerability reporting in the GitHub repo settings
+- [ ] Screen reader pass (NVDA, VoiceOver) and Safari on a real phone
 
 ## After launch
 - [ ] Figma library (left out at the user's request)
 - [ ] Extra examples for the other components
 - [ ] Strict TypeScript (source compiles with strict off; internals are loosely typed)
 - [ ] Manual screen reader and keyboard audit
-- [ ] Linux screenshot baselines so CI can run visual tests
+- [x] Linux screenshot baselines so CI can run visual tests
 - [ ] Bundled translations
 - [ ] Blocks beyond the 6 templates
 - [ ] Syntax highlighting and "copy page as Markdown"
-- [ ] Stable / beta labels; 1.0 with a migration guide
+- [ ] Stable / beta labels; 1.0 with a migration guide (0.5 to 0.6 guide written)
 - [ ] Automated releases from the changelog

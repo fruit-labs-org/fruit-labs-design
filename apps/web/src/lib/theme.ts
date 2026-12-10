@@ -30,14 +30,14 @@ export function build({ accent, radius, font }: Choice) {
   const onAccent = contrast(accent, '#FFFFFF') >= contrast(accent, '#000000') ? '#FFFFFF' : '#000000';
   const [r, g, b] = toRgb(accent);
   const colors = (dark: boolean) => ({
-    '--accent': accent.toUpperCase(),
-    '--on-accent': onAccent,
-    '--accent-tint': `rgba(${r},${g},${b},${dark ? 0.2 : 0.12})`,
-    '--accent-ink': dark ? readable(accent, '#1C1C1F', [255, 255, 255]) : readable(accent, '#F3F3F6', [0, 0, 0]),
+    '--fd-accent': accent.toUpperCase(),
+    '--fd-on-accent': onAccent,
+    '--fd-accent-tint': `rgba(${r},${g},${b},${dark ? 0.2 : 0.12})`,
+    '--fd-accent-ink': dark ? readable(accent, '#1C1C1F', [255, 255, 255]) : readable(accent, '#F3F3F6', [0, 0, 0]),
   });
   const shape = {
-    ...Object.fromEntries(Object.entries({ xs: 6, sm: 10, md: 14, lg: 22, xl: 30 }).map(([k, v]) => [`--radius-${k}`, `${Math.round(v * radius)}px`])),
-    '--font-sans': fonts[font as keyof typeof fonts],
+    ...Object.fromEntries(Object.entries({ xs: 6, sm: 10, md: 14, lg: 22, xl: 30 }).map(([k, v]) => [`--fd-radius-${k}`, `${Math.round(v * radius)}px`])),
+    '--fd-font-sans': fonts[font as keyof typeof fonts],
   };
   const block = (sel: string, vars: Record<string, string>) => `${sel} {\n${Object.entries(vars).map(([k, v]) => `  ${k}: ${v};`).join('\n')}\n}`;
   const css = [

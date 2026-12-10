@@ -10,7 +10,7 @@ export default function Demo() {
       }}
     >
       <Carousel label="Featured" loop>
-        {['var(--tile-grape)', 'var(--tile-tangerine)', 'var(--tile-kiwi)'].map((c, i) => (
+        {['var(--fd-tile-grape)', 'var(--fd-tile-tangerine)', 'var(--fd-tile-kiwi)'].map((c, i) => (
           <div
             key={i}
             style={{

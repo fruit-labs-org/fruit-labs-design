@@ -9,7 +9,7 @@ export default function Demo() {
         display: 'flex',
         gap: 6,
         alignItems: 'center',
-        color: 'var(--label-2)',
+        color: 'var(--fd-label-2)',
         fontSize: 14,
       }}
     >

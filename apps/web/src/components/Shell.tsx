@@ -39,7 +39,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const go = (href: string) => () => { setSearch(false); router.push(href); };
   const commands = [
     { label: 'Docs', items: docs.map((d) => ({ label: d.title, onSelect: go(d.href) })) },
-    { label: 'Components', items: components.map((c) => ({ label: c.name, onSelect: go(`/components/${c.slug}/`) })) },
+    { label: 'Components', items: components.map((c) => ({ label: c.name, keywords: c.keywords, onSelect: go(`/components/${c.slug}/`) })) },
   ];
   const link = (href: string, label: string) => (
     <Link key={href} href={href} aria-current={path === href ? 'page' : undefined}>{label}</Link>
@@ -77,7 +77,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             );
           })}
         </nav>
-        <main id="main">{children}</main>
+        <main id="main" tabIndex={-1}>{children}</main>
         {!wide && <Toc />}
       </div>
       <footer className="foot">

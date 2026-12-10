@@ -1,18 +1,18 @@
 # Project memory
-_Last updated: 2026-12-03 by Codex_
+_Last updated: 2026-12-10 by Claude_
 
 ## Current goal
-Fruit Design 0.5.2 is released (npm, GitHub release v0.5.2, live site). MCP stays 0.2.1.
+0.6.0 (+ design-mcp 0.3.0): enterprise-readiness fixes in 10 phases. Agents must not publish, deploy, push or commit. 0.5.2 is what is released.
 
 ## In progress
-- No work in progress.
+- [ ] 0.6.0 on branch release/0.6.0 with a PR (user chose this, 2026-12-10); waiting for CI. The PR also carries PR #1's commit.
 
 ## Next steps
-0. Theme builder languages: native review of Arabic/Tamil; translate other preview pages or add languages if users ask.
-1. Test touch date dragging on a real phone and verify Safari.
-2. Check visits appear in Cloudflare Web Analytics (configuration is in apps/web/src/app/layout.tsx).
-3. Try the homepage AI prompt in an empty project with a real agent.
-4. See CHECKLIST.md "After launch".
+1. CI green on the PR, then the user merges.
+2. User: `npm login`, publish design 0.6.0 and design-mcp 0.3.0 (build first).
+3. Deploy only after CI passes and npm is published (user's choice).
+4. User: enable private vulnerability reporting; screen reader pass; Safari / touch dragging on a real phone.
+5. Older: native review of Arabic/Tamil; check Cloudflare Web Analytics; try the homepage AI prompt with a real agent.
 
 ## Decisions
 - 2026-12-04: Studio is a separate page; nav "Theme builder" links point to it; old `/themes/` is left as it was (user: do not affect current routes).
@@ -26,6 +26,18 @@ Fruit Design 0.5.2 is released (npm, GitHub release v0.5.2, live site). MCP stay
 - 2026-12-03: Commits use the ms-vishwanath GitHub noreply identity (set in repo git config).
 
 ## Open questions / blockers
+- 0.6.0: run_worker_first is now true (headers on every response), so every page view counts as a Worker request.
+- 0.6.0: CSP allows unsafe-inline scripts (Next static export inlines data). The security page links GitHub private advisories: USER must enable that in repo settings.
+- 0.6.0: HSTS includeSubDomains covers subdomains of design.fruitlabs.online only.
+- 0.6.0: the guide/MCP update rule now says report, do not auto-upgrade (matches the new init default). Same user confirmation as init.
+- 0.6.0: Worker rate limit is in memory per isolate (60 burst, 2/s per IP); no Cloudflare binding to configure.
+- USER TO CONFIRM: 0.6.0 init no longer writes the auto-update rule by default (reverses the 2026-12-03 decision, for safety); --auto-update keeps it.
+- 0.6.0: init asks "Go ahead?" only in an interactive terminal; --yes, pipes and agents are not asked.
+- 0.6.0: DatePicker/Calendar with a locale now start the week as that locale does (en-US Sunday); without a locale still Monday.
+- 0.6.0: react-hook-form: register() for native inputs, Controller for composite controls.
+- 0.6.0: tokens.json entry names stay unprefixed (new "cssPrefix": "fd-"); only CSS variables got --fd-, so Dart/RN names are unchanged.
+- 0.6.0: because the CSS is layered, an app's unlayered resets (a{color}, button{...}) now override components. Documented in migration notes.
+- 0.6.0: clearing a single Select or an allowEmpty ToggleGroup now emits "" (was undefined, which flipped controlled mode).
 - Accessibility: automated checks pass; no manual screen reader audit.
 - npm org `fruit-labs` exists (owner: user `fruit-labs-org`).
 
@@ -34,6 +46,16 @@ Fruit Design 0.5.2 is released (npm, GitHub release v0.5.2, live site). MCP stay
 - [x] 4 page templates  - [x] 5 theme builder  - [x] 6 `init` CLI  - [x] 7 RTL + i18n
 
 ## Log
+- 2026-12-10: 0.6.0 phase 10 (ESM one file per module so Button is 2.9 KB; scripts/budgets, api-report, smoke; Firefox+WebKit projects; new ci.yml) and finish docs. Mac: 328 e2e (chromium+webkit), 222 visual, smoke next/vite/monorepo pass.
+- 2026-12-10: 0.6.0 phase 9 (security headers + CSP, 139 pages clean in wrangler dev; 6 docs pages, SECURITY.md, CODE_OF_CONDUCT.md; registry split into fruit-base + per-module CSS). Playwright Chromium had to be reinstalled.
+- 2026-12-10: 0.6.0 phase 8 (MCP snapshot + version, /api/v/, contract test, Worker limits). Versions bumped: design 0.6.0, design-mcp 0.3.0. 0.5.2 docs archived from the live site.
+- 2026-12-10: 0.6.0 phase 7 (init CLI: more entry files, monorepo, exact version, --cwd/--yes/--auto-update).
+- 2026-12-10: 0.6.0 phase 6 (theme persistence, theme-script entry without "use client").
+- 2026-12-10: 0.6.0 phase 5 (Table features, form controls + hidden inputs in src/control.ts, dates in src/date.ts, e2e/forms.spec.mjs).
+- 2026-12-10: 0.6.0 phase 4 (@layer, --fd- tokens, tokens-legacy.css, Tailwind v4 e2e; tailwindcss is a root devDependency). Site CSS is also in @layer fruit. 273 e2e, 222 visual pass.
+- 2026-12-10: 0.6.0 phases 2 (empty-props SSR) and 3 (portals, src/portal.ts, no new dependency). e2e fixtures in e2e/fixtures are bundled by e2e/server.mjs. Visual test now centres previews (popups flip).
+- 2026-12-10: 0.6.0 phase 1 (types, refs, native attrs, Table<T>, Dialog aliases). 270 e2e, 222 visual pass.
+- 2026-12-10: Enterprise-readiness audit as a user (npm 0.5.2, MCP 0.2.1, live site). Top gaps: types reject aria-*/data-*/ref (runtime accepts them), no refs, no portals for overlays, unlayered CSS + token names clash with Tailwind v4/shadcn (--radius-*, --accent, --font-sans), Table has no controlled sort/server mode/virtualization/generics, DatePicker has no name/error/disabled, init rules auto-update to @latest, stdio MCP fetches live docs (no offline, no version pin), no security headers on site, shadcn item ships whole 70KB CSS, tokens.css header says v0.3.1. Not fixed yet.
 - 2026-12-04: Theme builder language dropdown in preview bar; all preview pages in Arabic (DOM text swap, preview only); RTL spacing fixes in library CSS. Library fixes are on the site but NOT on npm (needs 0.5.3 release, user sign-in). Site-wide /ar/ attempt set aside in git stash (user: language only in theme builder).
 - 2026-12-04: Theme builder preview language (en, ta, ar RTL) from user feedback; in share links, prompt, CSS, tokens. Strings in apps/web/src/lib/locales.ts. Website only, no npm release. Deployed (commit 63eeac9, Worker a76a9db1-8f3e-4a50-b6f0-3b54ef3a75f6), CI green. Only menu + Dashboard sample text translated; Arabic wording needs a native review.
 - 2026-12-04: npm latest 0.5.2 verified (published CSS has the fix), tag and GitHub release v0.5.2 created. A publish 404 meant the npm token had expired: `npm login` fixes it.

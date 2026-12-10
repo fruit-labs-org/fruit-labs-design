@@ -35,11 +35,11 @@ export default function Demo() {
           items: [
             {
               label: 'Design',
-              color: 'var(--fruit-grape)',
+              color: 'var(--fd-fruit-grape)',
             },
             {
               label: 'Engineering',
-              color: 'var(--fruit-kiwi)',
+              color: 'var(--fd-fruit-kiwi)',
             },
           ],
         },

@@ -8,12 +8,17 @@
     "test": "pnpm -r test",
     "preview": "pnpm build && wrangler dev",
     "deploy": "pnpm build && wrangler deploy",
-    "test:e2e": "playwright test interaction a11y",
-    "test:visual": "playwright test visual"
+    "test:e2e": "playwright test interaction forms a11y",
+    "test:visual": "playwright test visual --project=chromium",
+    "test:smoke": "node scripts/smoke.mjs",
+    "budgets": "node scripts/budgets.mjs",
+    "api": "node scripts/api-report.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.2",
+    "react-hook-form": "^7.93.0",
+    "tailwindcss": "^4.3.5",
     "wrangler": "^4"
   }
 }

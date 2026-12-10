@@ -4,7 +4,48 @@ Versions follow semantic versioning. Before 1.0, a minor version (0.x) may conta
 
 ## Unreleased
 
-- Fixed in right-to-left layouts: spacing in tables, list rows, selects, toasts, tags and other components; message bubbles, attached button groups, chart tooltips, table column alignment and file sizes now follow the reading direction. On the website now; not yet on npm.
+0.6.0 and design-mcp 0.3.0. Not on npm and not deployed yet.
+
+### Library (@fruit-labs/design 0.6.0, not on npm)
+
+- **Breaking:** every CSS variable is now `--fd-*` (`--accent` is `--fd-accent`).
+- **Breaking:** the CSS is in `@layer fruit` (variables in `fruit.tokens`), so unlayered styles in your app now win over it. Works beside Tailwind v4 and shadcn/ui.
+- **Breaking:** overlays, dropdowns, tooltips and toasts mount in `document.body`, so `overflow: hidden` and `transform` no longer clip them. They flip at viewport edges. `PortalProvider` picks the mount node (`false` renders in place).
+- Every component accepts a `ref` and the native attributes of the element it renders.
+- `Table<Row>` is typed by its rows. `Select`, `DatePicker`, `Calendar`, `Slider` and `ToggleGroup` have real value types.
+- `Dialog` and `AlertDialog` are aliases of `Modal` and `ConfirmDialog`.
+- A missing required prop no longer crashes the page; development builds warn and name it.
+- Escape closes only the top overlay, scroll lock is counted, the page behind a modal is `inert`, and focus returns to the trigger.
+- `Table`: controlled sort, `manual` server mode, `loading`, `stickyHeader`, `pinFirstColumn`, `resizable`, `renderExpanded`, arrow-key row navigation and `virtualize`.
+- Every form control takes `name`, `required`, `disabled`, `readOnly`, `error`, `hint` and `onBlur`, and submits through `FormData` (dates as ISO 8601).
+- `Calendar` and `DatePicker` use the locale's month names, day names and week start, and take `timeZone`.
+- `Form` focuses the first invalid field and, given `errors`, lists them with links.
+- `ThemeProvider` remembers the choice (`storageKey`), and `@fruit-labs/design/theme-script` prevents a wrong-theme flash.
+- The package ships one file per module, so unused components are dropped: importing only `Button` is about 3 KB gzipped (was the whole library).
+- `init` finds Remix, TanStack, Astro and monorepo entry files, installs the exact version, and takes `--cwd`, `--yes` and `--auto-update`.
+- **Changed:** the agent rules `init` writes now say not to upgrade on your own; `--auto-update` keeps the old behaviour.
+- Fixed in right-to-left layouts: spacing, message bubbles, attached button groups, chart tooltips, table column alignment and file sizes follow the reading direction. (On the website since 2026-12-04.)
+
+### MCP (@fruit-labs/design-mcp 0.3.0, not on npm)
+
+- Works offline from a bundled copy of the docs. Tools take `version`; by default the one installed in your project.
+- Examples are plain components, and props match the published types.
+
+### Website and registry (not deployed)
+
+- Docs by version at `/api/v/<version>/`. The remote MCP server limits request size and rate.
+- Security headers and a Content Security Policy.
+- New pages: Next.js, Tailwind and shadcn, testing, accessibility, security, migration. `SECURITY.md` and a code of conduct.
+- shadcn items install shared files once (`fruit-base`) and only the CSS the component needs.
+
+### Migrating from 0.5
+
+1. **Rename variables** in your CSS: `--accent` to `--fd-accent`, `--radius-md` to `--fd-radius-md`, `--font-sans` to `--fd-font-sans`, and so on for all of them. To move later, import `@fruit-labs/design/tokens-legacy.css`: it makes `var(--accent)` readable, but setting `--accent` restyles nothing. It is removed in 0.7.
+2. **Check your resets.** Unlayered CSS such as `a { color: inherit }` or `* { padding: 0 }` now overrides the library. Put it in a layer declared before `fruit`: `@layer reset, fruit;`. With Tailwind v4: `@layer theme, base, fruit, components, utilities;`.
+3. **Overlays are in portals.** CSS or tests that looked for them inside their parent need updating, or use `<PortalProvider container={false}>`.
+4. With a `locale`, calendars start the week as that locale does (Sunday in `en-US`).
+5. `ThemeProvider` without a `theme` prop remembers the choice.
+6. Clearing a `Select` calls `onChange('')`.
 
 ## Website (2026-12-04)
 

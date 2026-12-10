@@ -5,7 +5,7 @@ export const REPO = 'https://github.com/fruit-labs-org/fruit-labs-design';
 
 export type Component = {
   name: string; slug: string; group: string; height: number;
-  description: string; guidelines: string; props: string;
+  description: string; guidelines: string; props: string; keywords?: string;
 };
 export const components = data as Component[];
 
@@ -22,6 +22,12 @@ export const docs = [
   { href: '/docs/custom-styles/', title: 'Custom styles' },
   { href: '/docs/foundations/', title: 'Foundations' },
   { href: '/docs/forms/', title: 'Forms' },
+  { href: '/docs/nextjs/', title: 'Next.js' },
+  { href: '/docs/tailwind/', title: 'Tailwind and shadcn' },
+  { href: '/docs/testing/', title: 'Testing' },
+  { href: '/docs/accessibility/', title: 'Accessibility' },
+  { href: '/docs/security/', title: 'Security' },
+  { href: '/docs/migration/', title: 'Migrate to 0.6' },
   { href: '/docs/agents/', title: 'AI coding agents' },
   { href: '/docs/mcp/', title: 'MCP server' },
   { href: '/docs/i18n/', title: 'Languages and RTL' },

@@ -10,7 +10,7 @@ export default function Demo() {
         height: 350,
         borderRadius: 20,
         overflow: 'hidden',
-        background: 'var(--bg)',
+        background: 'var(--fd-bg)',
       }}
     >
       <ConfirmDialog

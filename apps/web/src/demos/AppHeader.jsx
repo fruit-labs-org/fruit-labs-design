@@ -7,7 +7,7 @@ export default function Demo() {
     <div
       style={{
         padding: 12,
-        background: 'var(--bg)',
+        background: 'var(--fd-bg)',
         borderRadius: 20,
       }}
     >
@@ -19,7 +19,7 @@ export default function Demo() {
               width: 28,
               height: 28,
               borderRadius: 8,
-              background: 'var(--tile-blueberry)',
+              background: 'var(--fd-tile-blueberry)',
             }}
           />
         }

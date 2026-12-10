@@ -9,7 +9,7 @@ export default function Demo() {
         display: 'flex',
         flexWrap: 'wrap',
         gap: 16,
-        color: 'var(--label)',
+        color: 'var(--fd-label)',
       }}
     >
       {Icon.names.map((n) => (

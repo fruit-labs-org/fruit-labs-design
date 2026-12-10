@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { DM_Sans } from 'next/font/google';
+// Sets the theme before first paint so there is no flash.
+import { themeScript } from '@fruit-labs/design/theme-script';
 import '@fruit-labs/design/tokens.css';
 import '@fruit-labs/design/styles.css';
 import './globals.css';
@@ -27,8 +29,6 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 
-// Set the theme before first paint so there is no flash.
-const themeScript = `try{var t=localStorage.getItem('fd-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}`;
 // Cloudflare Web Analytics (cookie-free). The token is public: it ships in every page.
 // Forks: set NEXT_PUBLIC_CF_ANALYTICS_TOKEN to your own, or to an empty string to turn it off.
 const cfToken = process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN ?? 'c61645cab58e4198b04ef363601a4feb';

@@ -42,9 +42,9 @@ Paste this block into your repo's agent instructions file (`CLAUDE.md`, `AGENTS.
   Mark required fields with `required`; errors say how to fix the problem.
 - Sizes: md is the default. sm only in dense desktop UI (tables, toolbars, filters).
 - Colors, spacing, radii, shadows: only `var(--token)` from tokens.css. No raw hex,
-  no Tailwind palette colors, no new shadows. Text on bg/surface: --label, --label-2.
-  Accent-colored text: --accent-ink (never --accent).
-- Font: DM Sans (Google Fonts link in the README) via `var(--font-sans)`. Never hard-code another font.
+  no Tailwind palette colors, no new shadows. Text on bg/surface: --fd-label, --fd-label-2.
+  Accent-colored text: --fd-accent-ink (never --fd-accent).
+- Font: DM Sans (Google Fonts link in the README) via `var(--fd-font-sans)`. Never hard-code another font.
 - Theme: `<ThemeProvider theme="system">` at the root (sets html[data-theme]).
   Every screen must work in light AND dark.
 - One filled (primary) Button per view. Destructive confirms use ConfirmDialog tone="danger".
@@ -120,11 +120,11 @@ Keep tokens as the source and point Tailwind at them:
 export default {
   darkMode: ['selector', '[data-theme="dark"]'],
   theme: { extend: {
-    colors: { bg: 'var(--bg)', surface: 'var(--surface)', 'surface-2': 'var(--surface-2)', label: 'var(--label)', 'label-2': 'var(--label-2)',
-      separator: 'var(--separator)', fill: 'var(--fill)', accent: 'var(--accent)', 'accent-ink': 'var(--accent-ink)', 'accent-tint': 'var(--accent-tint)',
-      success: 'var(--success)', warning: 'var(--warning)', danger: 'var(--danger)' },
+    colors: { bg: 'var(--fd-bg)', surface: 'var(--fd-surface)', 'surface-2': 'var(--fd-surface-2)', label: 'var(--fd-label)', 'label-2': 'var(--fd-label-2)',
+      separator: 'var(--fd-separator)', fill: 'var(--fd-fill)', accent: 'var(--fd-accent)', 'accent-ink': 'var(--fd-accent-ink)', 'accent-tint': 'var(--fd-accent-tint)',
+      success: 'var(--fd-success)', warning: 'var(--fd-warning)', danger: 'var(--fd-danger)' },
     borderRadius: { xs: '6px', sm: '10px', md: '14px', lg: '22px', xl: '30px' },
-    boxShadow: { card: 'var(--shadow-card)', float: 'var(--shadow-float)', modal: 'var(--shadow-modal)' },
+    boxShadow: { card: 'var(--fd-shadow-card)', float: 'var(--fd-shadow-float)', modal: 'var(--fd-shadow-modal)' },
     fontFamily: { sans: ['"DM Sans"', '-apple-system', 'system-ui', 'sans-serif'] } } },
 };
 ```
@@ -132,7 +132,7 @@ export default {
 ### Theming
 
 - `<html data-theme="light|dark">` switches every token. With no attribute, `tokens.css` follows `prefers-color-scheme`.
-- Change the brand accent by overriding four tokens, e.g. Grape: `--accent: #7A4DFF; --accent-ink: #6236E0; --accent-tint: rgba(122,77,255,.12)` (and dark values). Check 4.5:1 for `--accent-ink` on `--surface`.
+- Change the brand accent by overriding four tokens, e.g. Grape: `--fd-accent: #7A4DFF; --fd-accent-ink: #6236E0; --fd-accent-tint: rgba(122,77,255,.12)` (and dark values). Check 4.5:1 for `--fd-accent-ink` on `--fd-surface`.
 
 ---
 

@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { SegmentedControl, Select, Slider } from '@fruit-labs/design';
+import { PortalProvider, SegmentedControl, Select, Slider } from '@fruit-labs/design';
 import { Code } from './Code';
 import { Preview } from './Preview';
 import { build, fonts } from '@/lib/theme';
@@ -32,8 +32,8 @@ export function ThemeBuilder() {
         <Select label="Font" options={Object.keys(fonts)} value={font} onChange={(v: string) => setFont(v)} />
         <SegmentedControl label="Preview mode" options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} value={mode} onChange={setMode} />
       </div>
-      <div className="template themed" data-theme={mode} style={{ ...vars, fontFamily: vars['--font-sans' as keyof typeof vars] } as React.CSSProperties}>
-        <Preview><Screen /></Preview>
+      <div className="template themed" data-theme={mode} style={{ ...vars, fontFamily: vars['--fd-font-sans' as keyof typeof vars] } as React.CSSProperties}>
+        <PortalProvider container={false}><Preview><Screen /></Preview></PortalProvider>
       </div>
       <h2>Your CSS</h2>
       <Code>{theme.css}</Code>

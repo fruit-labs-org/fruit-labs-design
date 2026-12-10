@@ -6,6 +6,7 @@ dist
 .env*
 .wrangler
 *.tsbuildinfo
+packages/mcp/data/
 packages/react/test/.tmp-*
 test-results/
 playwright-report/
