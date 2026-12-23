@@ -13,3 +13,11 @@ test('messages replace built-in text, English stays the default', () => {
   assert.match(hi, /aria-label="अगला"/);
   assert.match(hi, /aria-label="पृष्ठ 2"/);
 });
+
+test('CommandPalette: the empty text and the key hints are translated', () => {
+  const palette = h(fd.CommandPalette, { open: true, contained: true, groups: [] });
+  const en = renderToStaticMarkup(palette);
+  for (const text of ['No results for “”', '↑↓ to navigate', '↵ to select', 'esc to close']) assert.ok(en.includes(text), text);
+  const fr = renderToStaticMarkup(h(fd.LocaleProvider, { messages: { 'No results for “{query}”': 'Rien pour « {query} »', '↑↓ to navigate': '↑↓ naviguer', '↵ to select': '↵ choisir', 'esc to close': 'esc fermer' } }, palette));
+  for (const text of ['Rien pour «  »', '↑↓ naviguer', '↵ choisir', 'esc fermer']) assert.ok(fr.includes(text), text);
+});

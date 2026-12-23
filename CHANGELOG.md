@@ -2,6 +2,14 @@
 
 Versions follow semantic versioning. Before 1.0, a minor version (0.x) may contain breaking changes and a patch version only fixes and additions.
 
+## 0.6.2 (2026-12-23)
+
+Fixes. With design-mcp 0.3.2.
+
+- `CommandPalette`, `Modal`, `ConfirmDialog` and `Drawer` take the focus as soon as they are on the page, so the first key you type is no longer lost.
+- `SearchField` keeps text typed before the page is interactive: it calls `onChange` and `onSearch` for it and shows the clear button.
+- `CommandPalette`: the "No results" text and the key hints can be translated. The new `LocaleProvider` keys are `No results for “{query}”`, `↑↓ to navigate`, `↵ to select` and `esc to close`.
+
 ## 0.6.1 (2026-12-23)
 
 Fixes and performance. With design-mcp 0.3.1.

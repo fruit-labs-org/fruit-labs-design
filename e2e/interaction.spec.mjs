@@ -88,8 +88,6 @@ test('form shows errors on empty submit', async ({ page }) => {
 test('site search finds a component', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: /search/i }).first().click();
-  // A key pressed before the field has focus is lost.
-  await expect(page.getByRole('combobox', { name: 'Search commands' })).toBeFocused();
   await page.keyboard.type('date');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/date|calendar/);
@@ -314,6 +312,35 @@ test('portals: select inside a modal, stacked modals and Escape one at a time', 
   expect(await page.locator('[inert]').count()).toBe(0);
 });
 
+test('overlays: focus is inside as soon as the panel is on the page', async ({ page }) => {
+  await page.goto('/__fixtures__/focus/');
+  // "Later" opens outside a click, where React does not run effects at once.
+  for (const name of ['Open palette', 'Later palette', 'Open contained', 'Later contained', 'Open step 1', 'Later step 1']) {
+    await page.evaluate(() => { window.focusLog.length = 0; });
+    const trigger = page.getByRole('button', { name });
+    await trigger.press('Enter');
+    await expect(page.getByRole('dialog')).toBeVisible();
+    expect(await page.evaluate(() => window.focusLog), name).toEqual([true]);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    if (!name.includes('contained')) await expect(trigger).toBeFocused();
+  }
+});
+
+test('overlays: one modal replacing another keeps focus, inert and scroll lock', async ({ page }) => {
+  await page.goto('/__fixtures__/focus/');
+  const trigger = page.getByRole('button', { name: 'Open step 1' });
+  await trigger.press('Enter');
+  await page.getByRole('button', { name: 'Next' }).press('Enter');
+  await expect(page.getByRole('textbox', { name: 'City' })).toBeFocused();
+  expect(await page.locator('#behind').evaluate((el) => !!el.closest('[inert]'))).toBe(true);
+  await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  expect(await page.locator('[inert]').count()).toBe(0);
+  await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden');
+});
+
 test('tailwind v4: its radius, shadow and font are untouched, and its classes override ours', async ({ page }) => {
   await page.goto('/__fixtures__/tailwind/');
   const plain = page.locator('#plain');
@@ -354,16 +381,29 @@ test('ThemeProvider remembers the choice under storageKey', async ({ page }) => 
 test('search field: one clear button', async ({ page }) => {
   await page.goto('/components/');
   const field = page.getByLabel('Filter components');
-  // Text typed before the page is interactive does not reach React, so type again until it does.
-  await expect(async () => {
-    await field.fill('');
-    await field.fill('date');
-    await expect(page.getByRole('button', { name: 'Clear search' })).toHaveCount(1, { timeout: 1000 });
-  }).toPass();
+  await field.fill('date');
+  await expect(page.getByRole('button', { name: 'Clear search' })).toHaveCount(1);
   // The browser's own button sits at the end of the input, and would empty it.
   const box = await field.boundingBox();
   await page.mouse.click(box.x + box.width - 8, box.y + box.height / 2);
   await expect(field).toHaveValue('date');
+});
+
+test('search field: text typed before hydration is kept and reported once', async ({ page }) => {
+  await page.goto('/__fixtures__/hydrate/');
+  const own = page.getByLabel('Own state'), controlled = page.getByLabel('Controlled');
+  await controlled.fill('plum');
+  await own.pressSequentially('mango');
+  await own.press('ArrowLeft');
+  await page.evaluate(() => window.hydrate());
+  await expect(page.getByRole('button', { name: 'Clear search' })).toHaveCount(3);
+  expect(await page.evaluate(() => window.calls)).toEqual([['own', 'mango'], ['controlled', 'plum']]);
+  // The caret has not moved, and the field works as usual afterwards.
+  await page.keyboard.type('e');
+  await expect(own).toHaveValue('mangeo');
+  await expect(controlled).toHaveValue('plum');
+  await page.getByRole('button', { name: 'Clear search' }).first().click();
+  await expect(own).toHaveValue('');
 });
 
 test('sidebar: an item colour is a small square', async ({ page }) => {

@@ -3,7 +3,7 @@ import * as React from 'react';
 import { useLocale } from './locale';
 import type { FieldProps, PasswordFieldProps, SearchFieldProps, TextFieldProps, TextareaProps } from './types';
 import { Icon, PATHS, ic } from './icons';
-import { attrs, cx, rest } from './utils';
+import { attrs, cx, mergeRefs, rest } from './utils';
 
 // Element creation is left loose; the public prop types live in types.ts.
 const h: any = React.createElement;
@@ -61,6 +61,24 @@ const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(function Te
 });
 const PasswordField = React.forwardRef<HTMLInputElement, PasswordFieldProps>(function PasswordField(props, ref) {
   const { t: tr } = useLocale(); return h(TextField, Object.assign({ label: tr('Password'), icon: 'lock' }, props, { type: 'password', ref: ref })); });
+/** Text typed into the server's HTML before React hydrates it stays in the input, but React does not know it: report it as a normal change. */
+function useEarlyText(ref: React.RefObject<HTMLInputElement | null>, value: any) {
+  const latest = React.useRef(value); latest.current = value;
+  React.useEffect(function () {
+    // After the commit, so the change is handled like one from the keyboard.
+    Promise.resolve().then(function () {
+      const el = ref.current, known = latest.current == null ? '' : String(latest.current);
+      if (!el || el.value === known) return;
+      const typed = el.value, from = el.selectionStart, to = el.selectionEnd;
+      // React ignores an input event unless the value differs from the last one it saw, and it does not see the prototype's setter.
+      el.value = known;
+      if (el.value === typed) return; // the browser only cleaned the value up
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, typed);
+      if (document.activeElement === el) el.setSelectionRange(from, to);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  }, []);
+}
 /* SearchField: optional tags (tokens) inside the field; Backspace removes the last tag */
 const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(function SearchField(props, ref) {
   const { t: tr } = useLocale();
@@ -75,7 +93,9 @@ const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(functio
     if (e.key === 'Enter' && q && props.onTagsChange && props.tagOnEnter !== false) { e.preventDefault(); props.onTagsChange(tags.concat([q as any])); qS[1](''); }
     if (props.onKeyDown) props.onKeyDown(e);
   };
-  o.ref = ref;
+  var input = React.useRef(null);
+  useEarlyText(input, q);
+  o.ref = React.useMemo(function () { return mergeRefs(input, ref); }, [ref]);
   return h('div', { className: props.className, style: props.style },
     h('div', { className: cx('fd-input fd-input--pill fd-input--tags', props.size !== 'md' && 'fd-input--sm') }, h(Icon, { name: 'search', size: 18 }),
       tags.map(function (t, i) { var lab = typeof t === 'string' ? t : t.label; return h('span', { key: i, className: 'fd-tag' }, lab, props.onTagsChange && h('button', { type: 'button', className: 'fd-tag-x', 'aria-label': tr('Remove {name}', { name: lab }), onClick: function () { props.onTagsChange(tags.filter(function (_, j) { return j !== i; })); } }, h(Icon, { name: 'xmark', size: 11, strokeWidth: 2.8 }))); }),

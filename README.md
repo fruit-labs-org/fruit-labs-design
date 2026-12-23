@@ -6,7 +6,7 @@ Calm, glassy, rounded React components and CSS for web apps, light and dark. 111
 
 **Docs:** https://design.fruitlabs.online
 
-> **Status:** version 0.6.1 is the latest release; an early release, so read the [changelog](CHANGELOG.md) before upgrading. On npm as [`@fruit-labs/design`](https://www.npmjs.com/package/@fruit-labs/design) and [`@fruit-labs/design-mcp`](https://www.npmjs.com/package/@fruit-labs/design-mcp).
+> **Status:** version 0.6.2 is the latest release; an early release, so read the [changelog](CHANGELOG.md) before upgrading. On npm as [`@fruit-labs/design`](https://www.npmjs.com/package/@fruit-labs/design) and [`@fruit-labs/design-mcp`](https://www.npmjs.com/package/@fruit-labs/design-mcp).
 
 ## Use it
 
