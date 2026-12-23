@@ -23,5 +23,5 @@ export { ContextMenu, HoverCard, Menubar } from './more-overlays';
 export { BarChart, LineChart, DonutChart, Sparkline } from './charts';
 export { LocaleProvider, useLocale } from './locale';
 export { PortalProvider } from './portal';
-export const version = '0.6.1';
+export const version = '0.6.2';
 export type * from './types';

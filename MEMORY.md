@@ -2,13 +2,13 @@
 _Last updated: 2026-12-23 by Claude_
 
 ## Current goal
-0.6.1 and design-mcp 0.3.1 are released and live. Keep them current.
+0.6.2 and design-mcp 0.3.2 are the current version. Keep them current.
 
 ## In progress
 - Nothing.
 
 ## Next steps
-0. Open: git tags and GitHub releases for v0.6.0 and v0.6.1; private vulnerability reporting is off (security.txt points to it; user to decide). Small library bug: Modal and CommandPalette take focus in a passive effect, so a key pressed in the first milliseconds is lost (src/overlays.ts, useModalBehavior). Lint has 15 old errors. Per-component CSS, `ws` advisory via wrangler. Firefox does not launch on this Mac; CI covers it.
+0. Open: git tags and GitHub releases for v0.6.0, v0.6.1 and v0.6.2; private vulnerability reporting is on since 2026-12-23. Lint has 15 old errors. Per-component CSS, `ws` advisory via wrangler. Firefox does not launch on this Mac; CI covers it.
 2. User: enable private vulnerability reporting; screen reader pass; Safari / touch dragging on a real phone.
 3. Older: native review of Arabic/Tamil; check Cloudflare Web Analytics; try homepage AI prompt with a real agent.
 
@@ -44,6 +44,7 @@ _Last updated: 2026-12-23 by Claude_
 - [x] 4 page templates  - [x] 5 theme builder  - [x] 6 `init` CLI  - [x] 7 RTL + i18n
 
 ## Log
+- 2026-12-23: 0.6.2 + design-mcp 0.3.2: focus on open before the next key, SearchField keeps text typed before hydration, CommandPalette strings through the locale (Tamil and Arabic need a native check).
 - 2026-12-23: 0.6.1 + design-mcp 0.3.1 published to npm (PR #3, ce0c236), registry install checked, site deployed (Worker version f06aea37) and checked live. Linux baselines come from the CI workflow (`update_snapshots`), reviewed before commit. Publish to npm before deploying the site.
 - 2026-12-13: Perf fixes: PURE marks (TypingIndicator 18 to 0.8 KB), Select windowing over 100 options, Table sort/selection, chart large series, Floating listeners, static cache header, release notes dated. 328 chromium/webkit e2e + 222 visual + unit + budgets pass.
 - 2026-12-10: 0.6.0 phase 10 (ESM one file per module so Button is 2.9 KB; scripts/budgets, api-report, smoke; Firefox+WebKit projects; new ci.yml) and finish docs. Mac: 328 e2e (chromium+webkit), 222 visual, smoke next/vite/monorepo pass.

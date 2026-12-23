@@ -14,6 +14,7 @@ const h: any = React.createElement;
 const useState = React.useState;
 const useEffect = React.useEffect;
 const useRef = React.useRef;
+const useIsoLayoutEffect = typeof document !== 'undefined' ? React.useLayoutEffect : React.useEffect;
 const Fragment = React.Fragment;
 const useId = React.useId || function () { const r = React.useRef('fd' + Math.random().toString(36).slice(2, 8)); return r.current; };
 
@@ -21,13 +22,20 @@ const useId = React.useId || function () { const r = React.useRef('fd' + Math.ra
 function useModalBehavior(open, onClose, ref, contained) {
   useStack(open, onClose);
   const mounted = React.useSyncExternalStore(noop, yes, no);
+  // Focus has to be inside before the next key press. A state change in a layout effect makes React run the effect below
+  // (after the clean-up of a modal that closes at the same time) and render again before the browser handles any input.
+  const pass = useState(0), waiting = useRef<() => void>(null);
+  useIsoLayoutEffect(function () { if (open && mounted) pass[1](function (n) { return n + 1; }); }, [open, mounted]);
+  useIsoLayoutEffect(function () { if (waiting.current) waiting.current(); }, [pass[0]]);
   useEffect(function () {
     if (!open || !mounted) return;
     var prev = document.activeElement as HTMLElement, el: HTMLElement = null, release = [];
-    // The panel mounts one render later than `open` when it goes through a portal.
+    // The panel mounts one render later than `open` when it goes through a portal: the layout effect above calls again then.
     var frame = 0;
     function start() {
-      el = ref.current; if (!el) { frame = requestAnimationFrame(start); return; }
+      cancelAnimationFrame(frame);
+      el = ref.current; if (!el) { waiting.current = start; frame = requestAnimationFrame(start); return; }
+      waiting.current = null;
       if (!contained) release.push(inertAround(el), lockScroll());
       var f = el.querySelector<HTMLElement>('input,textarea,select,button:not([aria-label="Close"]),[href],[tabindex]:not([tabindex="-1"])'); (f || el).focus();
     }
@@ -39,7 +47,7 @@ function useModalBehavior(open, onClose, ref, contained) {
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
     document.addEventListener('keydown', onKey);
-    return function () { cancelAnimationFrame(frame); document.removeEventListener('keydown', onKey); release.forEach(function (r) { r(); }); if (prev && prev.focus && !contained) prev.focus(); };
+    return function () { waiting.current = null; cancelAnimationFrame(frame); document.removeEventListener('keydown', onKey); release.forEach(function (r) { r(); }); if (prev && prev.focus && !contained) prev.focus(); };
   }, [open, mounted]);
 }
 const noop = function () { return function () {}; }, yes = function () { return true; }, no = function () { return false; };
@@ -156,8 +164,8 @@ const CommandPalette = React.forwardRef<HTMLDivElement, CommandPaletteProps>(fun
             return h('div', { key: it.label, role: 'option', 'aria-selected': me === a ? 'true' : 'false', className: 'fd-cmd-item', onMouseEnter: function () { setA(me); }, onClick: function () { run(it); } },
               ic(it.icon || 'chevronRight', 18), h('span', null, it.label), it.shortcut && h('span', { style: { display: 'flex', gap: 3 } }, it.shortcut.split('').map(function (k, j) { return h(Kbd, { key: j }, k); })));
           }));
-        }) : h('div', { className: 'fd-cmd-empty' }, 'No results for “' + q + '”')),
-      h('div', { className: 'fd-cmd-foot' }, h('span', null, '↑↓ to navigate'), h('span', null, '↵ to select'), h('span', null, 'esc to close'))));
+        }) : h('div', { className: 'fd-cmd-empty' }, tr('No results for “{query}”', { query: q }))),
+      h('div', { className: 'fd-cmd-foot' }, h('span', null, tr('↑↓ to navigate')), h('span', null, tr('↵ to select')), h('span', null, tr('esc to close')))));
 });
 function useHotkey(key, handler) {
   useEffect(function () {

@@ -1,5 +1,5 @@
 // Minimal MCP (JSON-RPC 2.0) for read-only docs tools. `load(path)` returns the parsed JSON the site publishes.
-export const VERSION = '0.3.1';
+export const VERSION = '0.3.2';
 const PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const SITE = 'https://design.fruitlabs.online';
 
