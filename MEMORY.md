@@ -1,15 +1,14 @@
 # Project memory
-_Last updated: 2026-12-10 by Claude_
+_Last updated: 2026-12-23 by Claude_
 
 ## Current goal
-0.6.0 (+ design-mcp 0.3.0): enterprise-readiness fixes in 10 phases. Agents must not publish, deploy, push or commit. 0.5.2 is what is released.
+0.6.1 and design-mcp 0.3.1 are released and live. Keep them current.
 
 ## In progress
-- [ ] CHANGELOG.md still says 0.6.0 is unreleased / not deployed (shown on the live site); asked user whether to fix and redeploy.
+- Nothing.
 
 ## Next steps
-0. 2026-12-13 audit + perf fixes are in the working tree, uncommitted (CHANGELOG "Unreleased"). Ask before commit, redeploy and npm 0.6.1. Still open: v0.6.0 git tag/GitHub release, enable private vulnerability reporting + secret scanning + Dependabot (user), per-component CSS in npm, Table auto-virtualize, CI performance budgets, `ws` advisory via wrangler, /docs/ and security.txt 404. Firefox e2e fails to launch on this Mac.
-1. Date the 0.6.0 entry in CHANGELOG.md, redeploy, commit (ask first).
+0. Open: git tags and GitHub releases for v0.6.0 and v0.6.1; private vulnerability reporting is off (security.txt points to it; user to decide). Small library bug: Modal and CommandPalette take focus in a passive effect, so a key pressed in the first milliseconds is lost (src/overlays.ts, useModalBehavior). Lint has 15 old errors. Per-component CSS, `ws` advisory via wrangler. Firefox does not launch on this Mac; CI covers it.
 2. User: enable private vulnerability reporting; screen reader pass; Safari / touch dragging on a real phone.
 3. Older: native review of Arabic/Tamil; check Cloudflare Web Analytics; try homepage AI prompt with a real agent.
 
@@ -45,6 +44,7 @@ _Last updated: 2026-12-10 by Claude_
 - [x] 4 page templates  - [x] 5 theme builder  - [x] 6 `init` CLI  - [x] 7 RTL + i18n
 
 ## Log
+- 2026-12-23: 0.6.1 + design-mcp 0.3.1 published to npm (PR #3, ce0c236), registry install checked, site deployed (Worker version f06aea37) and checked live. Linux baselines come from the CI workflow (`update_snapshots`), reviewed before commit. Publish to npm before deploying the site.
 - 2026-12-13: Perf fixes: PURE marks (TypingIndicator 18 to 0.8 KB), Select windowing over 100 options, Table sort/selection, chart large series, Floating listeners, static cache header, release notes dated. 328 chromium/webkit e2e + 222 visual + unit + budgets pass.
 - 2026-12-10: 0.6.0 phase 10 (ESM one file per module so Button is 2.9 KB; scripts/budgets, api-report, smoke; Firefox+WebKit projects; new ci.yml) and finish docs. Mac: 328 e2e (chromium+webkit), 222 visual, smoke next/vite/monorepo pass.
 - 2026-12-10: 0.6.0 phase 9 (security headers + CSP, 139 pages clean in wrangler dev; 6 docs pages, SECURITY.md, CODE_OF_CONDUCT.md; registry split into fruit-base + per-module CSS). Playwright Chromium had to be reinstalled.
