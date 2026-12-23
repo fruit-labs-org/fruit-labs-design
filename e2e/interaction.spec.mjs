@@ -352,8 +352,12 @@ test('ThemeProvider remembers the choice under storageKey', async ({ page }) => 
 test('search field: one clear button', async ({ page }) => {
   await page.goto('/components/');
   const field = page.getByLabel('Filter components');
-  await field.fill('date');
-  await expect(page.getByRole('button', { name: 'Clear search' })).toHaveCount(1);
+  // Text typed before the page is interactive does not reach React, so type again until it does.
+  await expect(async () => {
+    await field.fill('');
+    await field.fill('date');
+    await expect(page.getByRole('button', { name: 'Clear search' })).toHaveCount(1, { timeout: 1000 });
+  }).toPass();
   // The browser's own button sits at the end of the input, and would empty it.
   const box = await field.boundingBox();
   await page.mouse.click(box.x + box.width - 8, box.y + box.height / 2);
