@@ -17,7 +17,7 @@ export default function Foundations() {
         {colors.map((c) => (
           <div className="swatch" key={c.name}>
             <i style={{ background: `var(--fd-${c.name})` }} />
-            <div><code>--{c.name}</code></div>
+            <div><code>--fd-{c.name}</code></div>
           </div>
         ))}
       </div>

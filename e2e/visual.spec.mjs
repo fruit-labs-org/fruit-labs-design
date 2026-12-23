@@ -11,7 +11,7 @@ for (const scheme of ['light', 'dark']) {
       await page.goto(`/components/${c.slug}/`);
       await page.evaluate(() => document.fonts.ready);
       const preview = page.locator('main .preview').first();
-      await expect(preview.locator('> *').first()).toBeAttached();
+      await expect(preview.locator('> :not(noscript)').first()).toBeAttached();
       // Popups flip at the viewport edge, so give every preview the same room.
       await preview.evaluate((el) => el.scrollIntoView({ block: 'center' }));
       await expect(preview).toHaveScreenshot(`${c.slug}-${scheme}.png`);

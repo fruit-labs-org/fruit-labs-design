@@ -124,12 +124,15 @@ function Floating(props: {
 }) {
   const container = React.useContext(PortalContext);
   const nodeS = useState<HTMLDivElement | null>(null), node = nodeS[0];
+  const placer = useRef<(() => void) | null>(null), latest = useRef(props); latest.current = props;
+  // Content may have moved the anchor, so place again after each render; listeners are only added once per popup.
+  useIsoLayoutEffect(function () { if (placer.current) placer.current(); });
   useIsoLayoutEffect(function () {
     const anchor = props.anchor.current;
     if (!node || !anchor) return;
     node.style.zIndex = anchor.closest('.fd-overlay') ? 'var(--fd-z-modal)' : props.className || 'var(--fd-z-dropdown)';
     function place() {
-      const base = anchor!.getBoundingClientRect(), p = props.point;
+      const props = latest.current, base = anchor!.getBoundingClientRect(), p = props.point;
       const a: Rect = p ? { left: base.left + p.x, right: base.left + p.x, top: base.top + p.y, bottom: base.top + p.y } : base;
       if (props.matchWidth) node!.style.minWidth = base.width + 'px';
       const w = node!.offsetWidth, ht = node!.offsetHeight, vw = document.documentElement.clientWidth, vh = window.innerHeight, gap = p ? 0 : 6;
@@ -144,8 +147,10 @@ function Floating(props: {
       node!.style.left = (parseFloat(node!.style.left) || 0) + x - now.left + 'px';
       node!.style.top = (parseFloat(node!.style.top) || 0) + y - now.top + 'px';
     }
-    place();
-    window.addEventListener('scroll', place, true); window.addEventListener('resize', place);
+    place(); placer.current = place;
+    let frame = 0;
+    function later() { if (!frame) frame = requestAnimationFrame(function () { frame = 0; place(); }); }
+    window.addEventListener('scroll', later, true); window.addEventListener('resize', later);
     const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
     if (ro) { ro.observe(node); ro.observe(anchor); }
     // The popup lives at the end of the page: keep Tab moving as if it sat after its trigger.
@@ -161,11 +166,12 @@ function Floating(props: {
     }
     anchor.addEventListener('keydown', tab); node.addEventListener('keydown', tab);
     return function () {
-      window.removeEventListener('scroll', place, true); window.removeEventListener('resize', place);
+      placer.current = null; cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', later, true); window.removeEventListener('resize', later);
       anchor.removeEventListener('keydown', tab); node.removeEventListener('keydown', tab);
       if (ro) ro.disconnect();
     };
-  });
+  }, [node]);
   if (container === false) return props.children as any;
   return h(Portal, { className: 'fd-layer--float', layerRef: nodeS[1] }, props.children);
 }

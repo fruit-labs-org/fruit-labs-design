@@ -46,3 +46,5 @@ next-env.d.ts
 /public/robots.txt
 /public/tokens/
 /src/generated/
+/public/changelog.json
+/public/.well-known/

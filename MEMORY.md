@@ -5,14 +5,13 @@ _Last updated: 2026-12-10 by Claude_
 0.6.0 (+ design-mcp 0.3.0): enterprise-readiness fixes in 10 phases. Agents must not publish, deploy, push or commit. 0.5.2 is what is released.
 
 ## In progress
-- [ ] 0.6.0 on branch release/0.6.0 with a PR (user chose this, 2026-12-10); waiting for CI. The PR also carries PR #1's commit.
+- [ ] CHANGELOG.md still says 0.6.0 is unreleased / not deployed (shown on the live site); asked user whether to fix and redeploy.
 
 ## Next steps
-1. CI green on the PR, then the user merges.
-2. User: `npm login`, publish design 0.6.0 and design-mcp 0.3.0 (build first).
-3. Deploy only after CI passes and npm is published (user's choice).
-4. User: enable private vulnerability reporting; screen reader pass; Safari / touch dragging on a real phone.
-5. Older: native review of Arabic/Tamil; check Cloudflare Web Analytics; try the homepage AI prompt with a real agent.
+0. 2026-12-13 audit + perf fixes are in the working tree, uncommitted (CHANGELOG "Unreleased"). Ask before commit, redeploy and npm 0.6.1. Still open: v0.6.0 git tag/GitHub release, enable private vulnerability reporting + secret scanning + Dependabot (user), per-component CSS in npm, Table auto-virtualize, CI performance budgets, `ws` advisory via wrangler, /docs/ and security.txt 404. Firefox e2e fails to launch on this Mac.
+1. Date the 0.6.0 entry in CHANGELOG.md, redeploy, commit (ask first).
+2. User: enable private vulnerability reporting; screen reader pass; Safari / touch dragging on a real phone.
+3. Older: native review of Arabic/Tamil; check Cloudflare Web Analytics; try homepage AI prompt with a real agent.
 
 ## Decisions
 - 2026-12-04: Studio is a separate page; nav "Theme builder" links point to it; old `/themes/` is left as it was (user: do not affect current routes).
@@ -46,6 +45,7 @@ _Last updated: 2026-12-10 by Claude_
 - [x] 4 page templates  - [x] 5 theme builder  - [x] 6 `init` CLI  - [x] 7 RTL + i18n
 
 ## Log
+- 2026-12-13: Perf fixes: PURE marks (TypingIndicator 18 to 0.8 KB), Select windowing over 100 options, Table sort/selection, chart large series, Floating listeners, static cache header, release notes dated. 328 chromium/webkit e2e + 222 visual + unit + budgets pass.
 - 2026-12-10: 0.6.0 phase 10 (ESM one file per module so Button is 2.9 KB; scripts/budgets, api-report, smoke; Firefox+WebKit projects; new ci.yml) and finish docs. Mac: 328 e2e (chromium+webkit), 222 visual, smoke next/vite/monorepo pass.
 - 2026-12-10: 0.6.0 phase 9 (security headers + CSP, 139 pages clean in wrangler dev; 6 docs pages, SECURITY.md, CODE_OF_CONDUCT.md; registry split into fruit-base + per-module CSS). Playwright Chromium had to be reinstalled.
 - 2026-12-10: 0.6.0 phase 8 (MCP snapshot + version, /api/v/, contract test, Worker limits). Versions bumped: design 0.6.0, design-mcp 0.3.0. 0.5.2 docs archived from the live site.
@@ -73,3 +73,4 @@ _Last updated: 2026-12-10 by Claude_
 - 2026-12-03: Redesigned homepage (hero, copy-paste AI prompt, bento), floating navbar/footer, 1280px width, unclipped previews, sample data in demos. Awaiting user review.
 - 2026-12-03: Added the Berry Trio logo from artifact v0.3.2 (header, hero, favicons, app icons, og.png). SVG lockups not copied; PNG @2x used.
 - 2026-12-03: Imported artifact v0.3.1, split into modules; 111 demos; docs site; registry; MCP; tests.
+- 2026-12-10: Released design 0.6.0 + design-mcp 0.3.0 to npm and deployed b667fba (Worker version 6872c236, Cloudflare account vishandcode@gmail.com); live site verified.

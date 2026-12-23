@@ -15,7 +15,7 @@ export default function Installation() {
 
       <h2>One command</h2>
       <p>Installs the package, imports the styles, and adds agent rules and the MCP server. Add <code>--dry-run</code> to preview.</p>
-      <pre className="plain">npx @fruit-labs/design init</pre>
+      <Code>npx @fruit-labs/design init</Code>
       <h2>Install the package</h2>
       <Code>npm install @fruit-labs/design</Code>
 

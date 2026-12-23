@@ -6,6 +6,7 @@
     "generate": "node scripts/props.mjs && node scripts/generate.mjs",
     "dev": "node scripts/props.mjs && node scripts/generate.mjs && next dev",
     "build": "node scripts/props.mjs && node scripts/generate.mjs && next build",
+    "test": "node --test scripts/*.test.mjs",
     "lint": "eslint"
   },
   "dependencies": {

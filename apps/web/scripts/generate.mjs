@@ -2,6 +2,7 @@
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { changelog } from './changelog.mjs';
 import { splitCss } from './split-css.mjs';
 
 const web = fileURLToPath(new URL('..', import.meta.url));
@@ -125,6 +126,7 @@ for (const c of components)
   write(`api/components/${c.slug}.json`, { name: c.name, slug: c.slug, group: c.group, doc: doc(c) });
 const { version } = JSON.parse(read(join(lib, 'package.json')));
 write('api/version.json', { version, changelog: read(join(lib, '../../CHANGELOG.md')) });
+write('changelog.json', changelog(read(join(lib, '../../CHANGELOG.md'))));
 write('api/tokens.json', read(join(lib, '../tokens/tokens.json')));
 const customStyles = read(join(web, 'src/content/custom-styles.md'));
 write('api/custom-styles.json', { guide: customStyles });
@@ -184,5 +186,8 @@ write('llms-full.txt', [read(join(web, 'src/content/guide.md')), customStyles, .
 
 const pages = ['', 'components', ...['installation', 'theming', 'custom-styles', 'foundations', 'forms', 'agents', 'mcp', 'mobile', 'i18n', 'nextjs', 'tailwind', 'testing', 'accessibility', 'security', 'migration'].map((p) => `docs/${p}`), ...components.map((c) => `components/${c.slug}`), 'trademark', 'changelog', 'templates', 'themes', 'theme-builder', ...JSON.parse(read(join(web, 'src/content/templates.json'))).map((t) => `templates/${t.slug}`)];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map((p) => `<url><loc>${SITE}/${p}${p ? '/' : ''}</loc></url>`).join('')}</urlset>\n`);
+// RFC 9116 wants an expiry date under a year away; every deploy moves it.
+mkdirSync(join(pub, '.well-known'), { recursive: true });
+write('.well-known/security.txt', `Contact: https://github.com/fruit-labs-org/fruit-labs-design/security/advisories/new\nExpires: ${new Date(Date.now() + 330 * 864e5).toISOString().slice(0, 10)}T00:00:00Z\nPreferred-Languages: en\nCanonical: ${SITE}/.well-known/security.txt\nPolicy: ${SITE}/docs/security/\n`);
 write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log(`generated registry (${index.length}), api (${components.length}), llms.txt, sitemap`);

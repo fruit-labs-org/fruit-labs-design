@@ -35,7 +35,7 @@ const cfToken = process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN ?? 'c61645cab58e4198b
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={font.variable} suppressHydrationWarning>
+    <html lang="en" className={font.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

@@ -76,7 +76,7 @@ const Sidebar = React.forwardRef<HTMLElement, SidebarProps>(function Sidebar(pro
     (props.sections || [{ items: props.items || [] }]).map(function (s, si) {
       return h(Fragment, { key: si }, s.title && h('div', { className: 'fd-side-section' }, s.title), s.items.map(function (it, i) {
         return h('a', { key: i, href: it.href || '#', className: 'fd-side-link', 'aria-current': it.active ? 'page' : undefined, onClick: it.onClick },
-          it.color ? h('span', { style: { width: 10, height: 10, borderRadius: 3, background: it.color } }) : it.icon && ic(it.icon, 18), h('span', null, it.label), it.count !== undefined && h('span', { className: 'fd-side-count' }, it.count));
+          it.color ? h('i', { style: { flex: 'none', width: 10, height: 10, borderRadius: 3, background: it.color } }) : it.icon && ic(it.icon, 18), h('span', null, it.label), it.count !== undefined && h('span', { className: 'fd-side-count' }, it.count));
       }));
     }), props.children);
 });

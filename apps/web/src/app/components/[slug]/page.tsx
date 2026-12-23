@@ -9,6 +9,7 @@ import { ViewTabs } from '@/components/ViewTabs';
 import { Example } from '@/generated/Example';
 import examples from '@/generated/examples.json';
 import allProps from '@/generated/props.json';
+import { inline } from '@/lib/inline';
 import { berryOf, components, REPO, SITE } from '@/lib/site';
 
 type Params = { params: Promise<{ slug: string }> };
@@ -21,14 +22,8 @@ const find = async ({ params }: Params) => {
 
 export async function generateMetadata(props: Params): Promise<Metadata> {
   const c = await find(props);
-  return { title: `React ${c.name} component`, description: `${c.description} Free, open-source Fruit Design component with live example, code and props.` };
+  return { title: `React ${c.name} component`, description: `${c.description.replaceAll('`', '')} Free, open-source Fruit Design component with live example, code and props.` };
 }
-
-// Guidelines are a flat bullet list with `code` and **bold**.
-const inline = (s: string) =>
-  s.split(/(`[^`]+`|\*\*[^*]+\*\*)/).map((p, i) =>
-    p.startsWith('`') ? <code key={i}>{p.slice(1, -1)}</code> : p.startsWith('**') ? <strong key={i}>{p.slice(2, -2)}</strong> : p,
-  );
 
 export default async function ComponentPage(props: Params) {
   const c = await find(props);
@@ -41,7 +36,7 @@ export default async function ComponentPage(props: Params) {
         color={berryOf(c.group)}
         crumb={<><Link href="/components/">Components</Link> / <Link href={`/components/#${c.group.toLowerCase()}`}>{c.group}</Link></>}
         title={c.name}
-        lead={c.description}
+        lead={inline(c.description)}
       />
       <h2 className="fd-sr" id="example">Example</h2>
       <ViewTabs name={c.name} preview={<Demo name={c.name} height={c.height} />} code={<Code>{source}</Code>} />

@@ -18,8 +18,14 @@ const useRef = React.useRef;
 // 'left' and 'right' mean start and end, so columns follow the reading direction.
 const alignOf = (a?: string) => (a === 'left' ? 'start' : a === 'right' ? 'end' : a);
 const OVERSCAN = 8;
+// Text sorts as the reader's language does ("a" before "Z", "item 2" before "item 10"); empty values go last.
+const blank = (v: any) => v === null || v === undefined || v === '' || (typeof v === 'number' && isNaN(v));
+function compare(x: any, y: any, collator: Intl.Collator) {
+  if (typeof x === 'string' && typeof y === 'string') return collator.compare(x, y);
+  return x > y ? 1 : x < y ? -1 : 0;
+}
 function TableImpl(props: TableProps, ref: React.Ref<HTMLDivElement>) {
-  const { t: tr } = useLocale();
+  const { t: tr, locale } = useLocale();
   var cols = props.columns || [], rows: any[] = props.rows || [], key: any = props.rowKey || 'id';
   var idOf = function (r: any) { return typeof key === 'function' ? key(r) : r[key]; };
   var sortS = useControlled(props.sort, props.defaultSort || null, props.onSortChange), sort = sortS[0], setSort = sortS[1];
@@ -29,9 +35,18 @@ function TableImpl(props: TableProps, ref: React.Ref<HTMLDivElement>) {
   var sorted = useMemo(function () {
     if (!sort || props.manual) return rows;
     var c = cols.filter(function (x) { return x.key === sort.key; })[0]; var get = (c && c.sortValue) || function (r: any) { return r[sort.key]; };
-    return rows.slice().sort(function (a, b) { var x = get(a), y = get(b); return (x > y ? 1 : x < y ? -1 : 0) * (sort.dir === 'desc' ? -1 : 1); });
-  }, [rows, sort, props.manual]);
-  var allOn = rows.length && sel[0].length === rows.length, some = sel[0].length > 0 && !allOn;
+    var dir = sort.dir === 'desc' ? -1 : 1, collator = new Intl.Collator(locale, { numeric: true, sensitivity: 'base' });
+    return rows.slice().sort(function (a, b) { var x = get(a), y = get(b); if (blank(x) || blank(y)) return blank(x) === blank(y) ? 0 : blank(x) ? 1 : -1; return compare(x, y, collator) * dir; });
+  }, [rows, sort, props.manual, locale]);
+  var picked = useMemo(function () { return new Set(sel[0]); }, [sel[0]]);
+  var opened = useMemo(function () { return new Set(exp[0]); }, [exp[0]]);
+  // The header checkbox covers the rows given to the table; rows selected on other pages are kept.
+  var here = 0; if (props.selectable) for (var n = 0; n < rows.length; n++) if (picked.has(idOf(rows[n]))) here++;
+  var allOn = rows.length > 0 && here === rows.length, some = here > 0 && !allOn;
+  function toggleAll() {
+    var ids = rows.map(idOf), drop = new Set(ids);
+    sel[1](allOn ? sel[0].filter(function (x: any) { return !drop.has(x); }) : sel[0].concat(ids.filter(function (x: any) { return !picked.has(x); })));
+  }
   function flip(list: any, id: any) { list[1](list[0].indexOf(id) !== -1 ? list[0].filter(function (x: any) { return x !== id; }) : list[0].concat([id])); }
 
   var virtual = !!props.virtualize, expandable = !!props.renderExpanded && !virtual, rowH = props.rowHeight || 52;
@@ -86,7 +101,7 @@ function TableImpl(props: TableProps, ref: React.Ref<HTMLDivElement>) {
 
   var span = cols.length + (props.selectable ? 1 : 0) + (expandable ? 1 : 0);
   function row(r: any, i: number) {
-    var id = idOf(r), on = sel[0].indexOf(id) !== -1, open = expandable && exp[0].indexOf(id) !== -1;
+    var id = idOf(r), on = picked.has(id), open = expandable && opened.has(id);
     var tr_ = h('tr', { key: id, 'data-row': i, 'aria-selected': props.selectable ? (on ? 'true' : 'false') : undefined, 'aria-rowindex': virtual ? i + 2 : undefined,
       tabIndex: navigate ? (i === active || (virtual && i === first && (active < first || active >= last)) ? 0 : -1) : undefined,
       onKeyDown: navigate ? function (e: any) { onRowKey(e, r, i, id); } : undefined, onFocus: navigate ? function (e: any) { if (e.target === e.currentTarget) activeS[1](i); } : undefined,
@@ -113,7 +128,7 @@ function TableImpl(props: TableProps, ref: React.Ref<HTMLDivElement>) {
           props.caption && h('caption', { className: 'fd-sr' }, props.caption),
           h('thead', null, h('tr', null,
             expandable && h('th', { className: 'fd-cell-expand' }, h('span', { className: 'fd-sr' }, tr('Expand row'))),
-            props.selectable && h('th', { className: 'fd-cell-check' }, h(Checkbox, { label: tr('Select all rows'), checked: !!allOn, indeterminate: some, onChange: function () { sel[1](allOn ? [] : rows.map(idOf)); } })),
+            props.selectable && h('th', { className: 'fd-cell-check' }, h(Checkbox, { label: tr('Select all rows'), checked: !!allOn, indeterminate: some, onChange: toggleAll })),
             cols.map(function (c: any) {
               var s = sort && sort.key === c.key ? sort.dir : null, w = widthOf(c);
               return h('th', { key: c.key, scope: 'col', style: { width: w, minWidth: fixed || props.resizable ? w : undefined, textAlign: alignOf(c.align) }, 'aria-sort': s ? (s === 'asc' ? 'ascending' : 'descending') : undefined },

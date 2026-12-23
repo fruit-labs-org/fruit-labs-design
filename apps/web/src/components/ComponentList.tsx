@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { SearchField } from '@fruit-labs/design';
+import { inline } from '@/lib/inline';
 import { berryOf, groups } from '@/lib/site';
 
 export function ComponentList() {
@@ -24,7 +25,7 @@ export function ComponentList() {
             {g.items.map((c) => (
               <Link className={`card tip-${berryOf(g.group)}`} key={c.slug} href={`/components/${c.slug}/`}>
                 <strong>{c.name}</strong>
-                <p>{c.description}</p>
+                <p>{inline(c.description)}</p>
               </Link>
             ))}
           </div>

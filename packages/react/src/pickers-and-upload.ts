@@ -98,7 +98,7 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(function Calend
         var selected = range ? !!(lo || hi) && !preview : sameDay(day, st[0]);
         var inR = span && day > span.start && day < span.end && !lo && !hi;
         var dis = (min && day < min) || (max && day > max);
-        return h('button', { key: i, type: 'button', disabled: dis, 'aria-pressed': selected ? 'true' : 'false', 'aria-label': locale ? new Intl.DateTimeFormat(locale, { dateStyle: 'full', calendar: 'gregory' }).format(day) : day.toDateString(), className: cx('fd-cal-day', sameDay(day, today) && !selected && 'fd-cal-day--today', inR && 'fd-cal-day--range', lo && !hi && 'fd-cal-day--lo', hi && !lo && 'fd-cal-day--hi', preview && 'fd-cal-day--preview', (i % 7 === 0 || day.getDate() === 1) && 'fd-cal-day--row-start', (i % 7 === 6 || day.getDate() === days) && 'fd-cal-day--row-end'), 'data-day': day.getTime(), onFocus: waiting ? function () { setHover(day); } : undefined, onClick: function (e) { if (skipClick.current && e.detail) { skipClick.current = false; return; } pick(day); } }, day.getDate());
+        return h('button', { key: i, type: 'button', disabled: dis, 'aria-pressed': selected ? 'true' : 'false', 'aria-label': locale ? new Intl.DateTimeFormat(locale, { dateStyle: 'full', calendar: 'gregory' }).format(day) : day.toDateString().replace(' 0', ' '), className: cx('fd-cal-day', sameDay(day, today) && !selected && 'fd-cal-day--today', inR && 'fd-cal-day--range', lo && !hi && 'fd-cal-day--lo', hi && !lo && 'fd-cal-day--hi', preview && 'fd-cal-day--preview', (i % 7 === 0 || day.getDate() === 1) && 'fd-cal-day--row-start', (i % 7 === 6 || day.getDate() === days) && 'fd-cal-day--row-end'), 'data-day': day.getTime(), onFocus: waiting ? function () { setHover(day); } : undefined, onClick: function (e) { if (skipClick.current && e.detail) { skipClick.current = false; return; } pick(day); } }, day.getDate());
       })));
 });
 function fmtDate(d: any, locale?: string, timeZone?: string) { return d ? new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', year: 'numeric', calendar: 'gregory', timeZone: timeZone }).format(d) : ''; }
@@ -128,12 +128,12 @@ const FileUpload = React.forwardRef<HTMLInputElement, FileUploadProps>(function 
   var inp = useRef(null), oS = useState(false), over = oS[0], setOver = oS[1], id = useId();
   function files(list) { if (props.onFiles) props.onFiles(Array.prototype.slice.call(list)); }
   var zone = h('div', { className: cx('fd-drop', over && 'fd-drop--over', props.size === 'sm' && 'fd-drop--sm', props.error && 'fd-drop--invalid'), role: 'button', tabIndex: props.disabled ? -1 : 0, 'aria-disabled': props.disabled ? 'true' : undefined,
-    'aria-labelledby': props.label ? id + '-l' : undefined, 'aria-label': props.label ? undefined : (props.ariaLabel || tr('Upload files')), 'aria-describedby': props.hint ? id + '-h' : undefined,
+    'aria-labelledby': props.label ? id + '-l ' + id + '-t' : undefined, 'aria-label': props.label ? undefined : (props.ariaLabel || tr('Upload files')), 'aria-describedby': props.hint ? id + '-h' : undefined,
     onClick: function () { if (!props.disabled) inp.current.click(); }, onKeyDown: function (e) { if (!props.disabled && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); inp.current.click(); } },
     onDragOver: function (e) { e.preventDefault(); setOver(true); }, onDragLeave: function () { setOver(false); }, onDrop: function (e) { e.preventDefault(); setOver(false); if (!props.disabled) files(e.dataTransfer.files); } },
     h('input', attrs(props, { ref: mergeRefs(inp, ref), type: 'file', hidden: true, multiple: props.multiple, accept: props.accept, onChange: function (e) { files(e.target.files); e.target.value = ''; }, onClick: function (e) { e.stopPropagation(); } }, ['style'])),
     h('span', { className: 'fd-drop-icon' }, h(Icon, { name: 'upload', size: props.size === 'sm' ? 16 : 20, strokeWidth: 2.2 })),
-    h('div', { className: 'fd-drop-title' }, props.title || h(Fragment, null, h('b', null, tr('Choose a file')), ' or drag it here')),
+    h('div', { className: 'fd-drop-title', id: id + '-t' }, props.title || h(Fragment, null, h('b', null, tr('Choose a file')), ' or drag it here')),
     props.hint && h('div', { className: 'fd-drop-hint', id: id + '-h' }, props.hint));
   if (!props.label && !props.error) return h('div', { className: props.className, style: props.style }, zone);
   return h('div', { className: cx('fd-field', props.className), style: props.style },

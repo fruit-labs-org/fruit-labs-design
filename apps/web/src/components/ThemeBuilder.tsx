@@ -28,7 +28,10 @@ export function ThemeBuilder() {
             Custom <input type="color" value={accent} onChange={(e) => setAccent(e.target.value)} />
           </label>
         </fieldset>
-        <Slider label="Corner size" min={0} max={1.6} step={0.1} value={radius} onChange={(v: number) => setRadius(v)} showValue format={(v: number) => `${v.toFixed(1)}×`} />
+        <div className="control">
+          <span>Corner size</span>
+          <Slider label="Corner size" min={0} max={1.6} step={0.1} value={radius} onChange={(v: number) => setRadius(v)} showValue format={(v: number) => `${v.toFixed(1)}×`} />
+        </div>
         <Select label="Font" options={Object.keys(fonts)} value={font} onChange={(v: string) => setFont(v)} />
         <SegmentedControl label="Preview mode" options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} value={mode} onChange={setMode} />
       </div>

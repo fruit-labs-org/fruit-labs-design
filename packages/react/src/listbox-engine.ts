@@ -29,23 +29,53 @@ function highlight(label, q) {
   var i = label.toLowerCase().indexOf(q.toLowerCase()); if (i < 0) return label;
   return h(Fragment, null, label.slice(0, i), h('mark', { className: 'fd-mark' }, label.slice(i, i + q.length)), label.slice(i + q.length));
 }
+const VIRTUAL_FROM = 100;
 function OptionList(props: any) {
   const { t: tr } = useLocale();
-  var opts = props.options, last = null, out = [];
-  opts.forEach(function (o, i) {
+  var opts = props.options, last = null, out = [], height = props.maxHeight || 280;
+  var list = useRef<any>(null), hovered = useRef(-1), pointer = useRef(''), topS = useState(0), rowS = useState(36), rowH = rowS[0];
+  // Long flat lists are windowed. Grouped lists, and ones mixing heights, render in full.
+  var virtual = opts.length > VIRTUAL_FROM && !opts.some(function (o) { return o.group || !o.description !== !opts[0].description; });
+  var first = virtual ? Math.max(0, Math.min(Math.floor(topS[0] / rowH), opts.length - 1) - 8) : 0;
+  var end = virtual ? Math.min(opts.length, first + Math.ceil(height / rowH) + 16) : opts.length;
+  useEffect(function () {
+    var box = virtual && list.current; if (!box) return;
+    var el = box.querySelector('[role="option"]'); if (el && el.offsetHeight && el.offsetHeight !== rowH) rowS[1](el.offsetHeight);
+    if (box.scrollTop !== topS[0]) topS[1](box.scrollTop); // a filter that shortens the list also moves the scroll position
+  });
+  // A new search starts at the top.
+  useEffect(function () { if (list.current && list.current.scrollTop) { list.current.scrollTop = 0; topS[1](0); } }, [props.query]);
+  // Keep the active option in view when it is moved with the keyboard.
+  useEffect(function () {
+    var box = list.current, byMouse = props.active === hovered.current; hovered.current = -1;
+    if (!box || byMouse || props.active < 0 || props.active >= opts.length) return;
+    var el = box.querySelector('[data-i="' + props.active + '"]');
+    var top = el ? el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop : props.active * rowH, size = el ? el.offsetHeight : rowH;
+    if (top < box.scrollTop) box.scrollTop = top; else if (top + size > box.scrollTop + box.clientHeight) box.scrollTop = top + size - box.clientHeight; else return;
+    topS[1](box.scrollTop);
+  }, [props.active]);
+  function spacer(key: string, n: number) { if (n > 0) out.push(h('li', { key: key, role: 'presentation', 'aria-hidden': 'true', style: { height: n * rowH } })); }
+  spacer('before', first);
+  opts.slice(first, end).forEach(function (o, at) {
+    var i = first + at;
     if (o.group && o.group !== last) { out.push(h('li', { key: 'g' + i, role: 'presentation', className: 'fd-opt-group' }, o.group)); last = o.group; }
     var sel = props.isSelected(o);
-    out.push(h('li', { key: String(o.value), id: props.idBase + '-' + i, role: 'option', 'aria-selected': sel ? 'true' : 'false', 'aria-disabled': o.disabled ? 'true' : undefined,
+    out.push(h('li', { key: String(o.value), id: props.idBase + '-' + i, role: 'option', 'data-i': i, 'aria-setsize': virtual ? opts.length : undefined, 'aria-posinset': virtual ? i + 1 : undefined, 'aria-selected': sel ? 'true' : 'false', 'aria-disabled': o.disabled ? 'true' : undefined,
       className: cx('fd-option', i === props.active && 'fd-option--active', o.disabled && 'fd-option--disabled'),
-      onMouseDown: function (e) { e.preventDefault(); }, onMouseEnter: function () { props.setActive(i); }, onClick: function () { if (!o.disabled) props.onPick(o); } },
+      onMouseDown: function (e) { e.preventDefault(); }, onMouseMove: function (e) {
+        // Scrolling moves options under a resting pointer; only a pointer that really moved picks one.
+        var at = e.clientX + ',' + e.clientY; if (at === pointer.current) return;
+        pointer.current = at; if (i !== props.active) { hovered.current = i; props.setActive(i); }
+      }, onClick: function () { if (!o.disabled) props.onPick(o); } },
       props.multiple ? h('span', { className: cx('fd-mini-check', sel && 'fd-mini-check--on') }, sel && h(Icon, { name: 'check', size: 11, strokeWidth: 3 })) : h('span', { className: 'fd-option-check' }, sel && h(Icon, { name: 'check', size: 15, strokeWidth: 2.6 })),
       o.icon && ic(o.icon, 16), o.avatar,
       h('span', { className: 'fd-option-text' }, h('span', null, highlight(textOf(o), props.query)), o.description && h('span', { className: 'fd-option-desc' }, o.description)),
       o.meta && h('span', { className: 'fd-option-meta' }, o.meta)));
   });
+  spacer('after', opts.length - end);
   if (!opts.length) out.push(h('li', { key: 'empty', className: 'fd-opt-empty', role: 'presentation' }, props.loading ? h(Fragment, null, h(Spinner, { size: 16 }), ' Searching…') : (props.emptyText || tr('No results'))));
   if (props.footer) out.push(h('li', { key: 'foot', role: 'presentation', className: 'fd-opt-foot' }, props.footer));
-  return h('ul', { role: 'listbox', id: props.idBase, 'aria-label': props.label || tr('Options'), 'aria-multiselectable': props.multiple ? 'true' : undefined, className: 'fd-listbox', style: { maxHeight: props.maxHeight || 280, overflow: 'auto' } }, out);
+  return h('ul', { ref: list, onScroll: virtual ? function (e: any) { topS[1](e.currentTarget.scrollTop); } : undefined, role: 'listbox', id: props.idBase, 'aria-label': props.label || tr('Options'), 'aria-multiselectable': props.multiple ? 'true' : undefined, className: 'fd-listbox', style: { maxHeight: height, overflow: 'auto' } }, out);
 }
 function moveActive(opts, cur, d) { var n = opts.length; if (!n) return -1; var i = cur; for (var k = 0; k < n; k++) { i = (i + d + n) % n; if (!opts[i].disabled) return i; } return cur; }
 /* Select: single or multiple, optional search box, groups, icons, descriptions, clearable */
@@ -213,7 +243,7 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(function 
   return h(Field, { label: props.label, hint: props.hint, error: props.error, required: props.required, className: props.className, style: props.style, id: id }, function () {
     return h('div', { ref: anchor, className: 'fd-anchor', style: { display: 'flex', width: '100%' }, onBlur: blurOut(props.onBlur) },
       h('div', { className: cx('fd-input fd-input--pre', props.disabled && 'fd-input--disabled', props.size === 'sm' && 'fd-input--sm', props.error && 'fd-input--invalid'), style: { flex: 1 } },
-        h('button', { type: 'button', className: 'fd-addon fd-addon--pre fd-phone-cc', 'aria-label': tr('Country code: {name} {code}', { name: cur.label, code: cur.dial }), 'aria-haspopup': 'listbox', 'aria-expanded': open ? 'true' : 'false', disabled: props.disabled || props.readOnly, onClick: function () { setOpen(!open); } }, h('span', { className: 'fd-phone-iso' }, cur.value), cur.dial, h(Icon, { name: 'chevronDown', size: 13, strokeWidth: 2.4 })),
+        h('button', { type: 'button', className: 'fd-addon fd-addon--pre fd-phone-cc', 'aria-label': tr('Country code: {name} {code}', { name: cur.label, code: cur.value + ' ' + cur.dial }), 'aria-haspopup': 'listbox', 'aria-expanded': open ? 'true' : 'false', disabled: props.disabled || props.readOnly, onClick: function () { setOpen(!open); } }, h('span', { className: 'fd-phone-iso' }, cur.value), ' ', cur.dial, h(Icon, { name: 'chevronDown', size: 13, strokeWidth: 2.4 })),
         h('input', attrs(props, { ref: ref, id: id, type: 'tel', inputMode: 'tel', autoComplete: 'tel-national', value: nS[0], placeholder: props.placeholder || '98765 43210', 'aria-invalid': props.error ? 'true' : undefined, 'aria-required': props.required ? 'true' : undefined, disabled: props.disabled, readOnly: props.readOnly, onChange: function (e) { nS[1](e.target.value.replace(/[^\d\s()-]/g, '')); } }, ['style', 'onBlur']))),
       open && h(Floating, { anchor: anchor }, h('div', { className: 'fd-float fd-pop', style: { width: 300 } },
         h('div', { className: 'fd-pop-search' }, h(Icon, { name: 'search', size: 16 }), h('input', { autoFocus: true, type: 'text', value: qS[0], placeholder: tr('Country or code'), 'aria-label': tr('Search countries'), onChange: function (e) { qS[1](e.target.value); aS[1](0); },
