@@ -88,6 +88,8 @@ test('form shows errors on empty submit', async ({ page }) => {
 test('site search finds a component', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: /search/i }).first().click();
+  // A key pressed before the field has focus is lost.
+  await expect(page.getByRole('combobox', { name: 'Search commands' })).toBeFocused();
   await page.keyboard.type('date');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/date|calendar/);
