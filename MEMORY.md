@@ -44,6 +44,7 @@ _Last updated: 2026-12-23 by Claude_
 - [x] 4 page templates  - [x] 5 theme builder  - [x] 6 `init` CLI  - [x] 7 RTL + i18n
 
 ## Log
+- 2026-12-23: design 0.6.2 and design-mcp 0.3.2 live on npm, fresh installs match the tested build; site deployed (Worker version ca39daef). Open, small: the site search keeps its old text after Escape, and typing on reopening adds to it.
 - 2026-12-23: 0.6.2 + design-mcp 0.3.2: focus on open before the next key, SearchField keeps text typed before hydration, CommandPalette strings through the locale (Tamil and Arabic need a native check).
 - 2026-12-23: 0.6.1 + design-mcp 0.3.1 published to npm (PR #3, ce0c236), registry install checked, site deployed (Worker version f06aea37) and checked live. Linux baselines come from the CI workflow (`update_snapshots`), reviewed before commit. Publish to npm before deploying the site.
 - 2026-12-13: Perf fixes: PURE marks (TypingIndicator 18 to 0.8 KB), Select windowing over 100 options, Table sort/selection, chart large series, Floating listeners, static cache header, release notes dated. 328 chromium/webkit e2e + 222 visual + unit + budgets pass.
