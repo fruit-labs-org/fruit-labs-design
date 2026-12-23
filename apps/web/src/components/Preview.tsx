@@ -7,7 +7,7 @@ export function Preview({ children, height }: { children: ReactNode; height?: nu
   useEffect(() => setMounted(true), []);
   return (
     <div className="preview" style={{ '--h': `${height ?? 0}px` } as React.CSSProperties}>
-      {mounted && children}
+      {mounted ? children : <noscript>Turn on JavaScript to see this example.</noscript>}
     </div>
   );
 }

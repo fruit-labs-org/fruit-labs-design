@@ -55,12 +55,20 @@ function secured(response) {
 
 export default {
   async fetch(request, env) {
-    return secured(await respond(request, env));
+    const response = secured(await respond(request, env));
+    // Build files have a hash in their name, so a browser never needs to ask for them again.
+    if (response.ok && new URL(request.url).pathname.startsWith('/_next/static/')) response.headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+    return response;
   },
 };
 
+// Addresses people guess, and where they lead.
+const MOVED = { '/docs': '/docs/installation/', '/security.txt': '/.well-known/security.txt' };
+
 async function respond(request, env) {
   const url = new URL(request.url);
+  const moved = MOVED[url.pathname.replace(/\/$/, '')];
+  if (moved) return Response.redirect(new URL(moved, url), 301);
   if (url.pathname.replace(/\/$/, '') !== '/mcp') return env.ASSETS.fetch(request);
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
   if (request.method !== 'POST') return new Response('MCP endpoint: send POST', { status: 405, headers: { ...cors, Allow: 'POST, OPTIONS' } });

@@ -1,6 +1,6 @@
 {
   "name": "@fruit-labs/design-mcp",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "MCP server for Fruit Design: search components, read props, examples and tokens.",
   "license": "MIT",
   "author": "Fruit Labs",

@@ -2,11 +2,43 @@
 
 Versions follow semantic versioning. Before 1.0, a minor version (0.x) may contain breaking changes and a patch version only fixes and additions.
 
-## Unreleased
+## 0.6.1 (2026-12-23)
 
-0.6.0 and design-mcp 0.3.0. Not on npm and not deployed yet.
+Fixes and performance. With design-mcp 0.3.1.
 
-### Library (@fruit-labs/design 0.6.0, not on npm)
+- **Check your tests:** `Calendar` and `DatePicker` days without a `LocaleProvider` locale are now named "Tue Dec 1 2026", not "Tue Dec 01 2026", so the name contains the number you see (WCAG 2.5.3). Days 10 to 31 and calendars with a locale keep their names.
+- **Check your tests:** the `PhoneInput` country button is named "Country code: India IN +91", not "Country code: India +91". `FileUpload` with a `label` is named by the label and the title together, not the label alone.
+- Importing one component no longer pulls in the rest of its module.
+- `Select`, `MultiSelect` and `Autocomplete` draw only the visible rows of long flat lists (over 100 options), and the list now follows the keyboard.
+- `Table`: text sorts by the rules of the `LocaleProvider` language (or the browser's) with numbers in order, empty values go last, and "select all" keeps rows selected on other pages. Selection is faster on large tables.
+- `LineChart` and `Sparkline` handle very large series; charts no longer crash on them.
+- Popups add their scroll and resize listeners once and update once per frame.
+- `SearchField` shows one clear button in Chrome and Safari, not two.
+- `Sidebar`: an item's `color` is a small square, not a wide bar.
+- On phones: `ArtifactPanel` no longer puts its tabs over the title, an attached `ButtonGroup` stays on one line, and the search field in `AppHeader` gets its own row.
+- `AppHeader` keeps the logo's width, and `CommandPalette` keeps its search text and "esc" key inside the panel. With `contained`, the palette sits 24px from the top of its box.
+- `ChatMessage` leaves space between reasoning, tool calls and the reply.
+- Field errors: the icon lines up with the text. `ColorPicker`: dark colours have an edge in dark mode.
+
+## Website 2026-12-23
+
+- The header blurs the page behind it, so text no longer shows through the menu.
+- Foundations lists the real variable names (`--fd-accent`, not `--accent`).
+- This page shows its headings, bold text and numbered steps correctly, and is also at `/changelog.json`.
+- Component descriptions show code as code, without backticks.
+- Copy buttons no longer sit on top of long lines of code, and the `init` command has one.
+- The simple theme page labels its corner size slider, and the value no longer covers the colours on phones.
+- On phones: no sideways scroll on the AI agents page, and MCP tool names stay on one line. On tablets, the homepage panels share a row.
+- A new page opens at the top at once, without scrolling there. The "page not found" page has its own title.
+- `/docs/` opens the installation guide, and there is a `security.txt`.
+- Without JavaScript, live examples say why they are empty.
+- Build files are cached for a year.
+
+## 0.6.0 (2026-12-10)
+
+With design-mcp 0.3.0.
+
+### Library (@fruit-labs/design 0.6.0)
 
 - **Breaking:** every CSS variable is now `--fd-*` (`--accent` is `--fd-accent`).
 - **Breaking:** the CSS is in `@layer fruit` (variables in `fruit.tokens`), so unlayered styles in your app now win over it. Works beside Tailwind v4 and shadcn/ui.
@@ -26,12 +58,12 @@ Versions follow semantic versioning. Before 1.0, a minor version (0.x) may conta
 - **Changed:** the agent rules `init` writes now say not to upgrade on your own; `--auto-update` keeps the old behaviour.
 - Fixed in right-to-left layouts: spacing, message bubbles, attached button groups, chart tooltips, table column alignment and file sizes follow the reading direction. (On the website since 2026-12-04.)
 
-### MCP (@fruit-labs/design-mcp 0.3.0, not on npm)
+### MCP (@fruit-labs/design-mcp 0.3.0)
 
 - Works offline from a bundled copy of the docs. Tools take `version`; by default the one installed in your project.
 - Examples are plain components, and props match the published types.
 
-### Website and registry (not deployed)
+### Website and registry
 
 - Docs by version at `/api/v/<version>/`. The remote MCP server limits request size and rate.
 - Security headers and a Content Security Policy.

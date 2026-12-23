@@ -153,7 +153,7 @@ const ConversationList = React.forwardRef<HTMLElement, ConversationListProps>(fu
 });
 const ArtifactPanel = React.forwardRef<HTMLElement, ArtifactPanelProps>(function ArtifactPanel(props, ref) {
   return h('section', attrs(props, { ref: ref, className: cx('fd-artifact', props.className), 'aria-label': props.title }, ['title']),
-    h('header', { className: 'fd-artifact-head' }, h('span', { className: 'fd-artifact-icon' }, ic(props.icon || 'file', 16)), h('div', { style: { flex: 1, minWidth: 0 } }, h('div', { className: 'fd-artifact-title' }, props.title), props.subtitle && h('div', { className: 'fd-row-sub' }, props.subtitle)),
+    h('header', { className: 'fd-artifact-head' }, h('span', { className: 'fd-artifact-icon' }, ic(props.icon || 'file', 16)), h('div', { style: { flex: '1 1 140px', minWidth: 0 } }, h('div', { className: 'fd-artifact-title' }, props.title), props.subtitle && h('div', { className: 'fd-row-sub' }, props.subtitle)),
       props.tabs && h(SegmentedControl, { options: props.tabs, value: props.tab, onChange: props.onTabChange, style: { width: 180 } }), props.actions),
     h('div', { className: 'fd-artifact-body' }, props.children));
 });

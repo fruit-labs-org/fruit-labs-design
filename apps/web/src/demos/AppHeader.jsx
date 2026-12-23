@@ -31,15 +31,14 @@ export default function Demo() {
           {
             label: 'Reports',
           },
-          {
-            label: 'Team',
-          },
         ]}
       >
         <SearchField
           placeholder="Search…"
           style={{
-            width: 220,
+            width: 180,
+            minWidth: 130,
+            flexShrink: 1000,
             maxWidth: '100%',
           }}
         />

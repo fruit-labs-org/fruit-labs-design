@@ -4,7 +4,7 @@ import { Button, ButtonGroup, Stack } from '@fruit-labs/design';
 
 export default function Demo() {
   return (
-    <Stack direction="row" gap={6}>
+    <Stack direction="row" gap={6} wrap>
       <ButtonGroup attached label="History">
         <Button variant="gray" icon="chevronLeft">
           Back

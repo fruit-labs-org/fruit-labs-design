@@ -7,7 +7,7 @@ export default function Demo() {
     <div
       style={{
         position: 'relative',
-        height: 430,
+        height: 460,
         borderRadius: 20,
         overflow: 'hidden',
         background: 'var(--fd-bg)',

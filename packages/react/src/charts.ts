@@ -14,6 +14,22 @@ const useRef = React.useRef;
 /* ---------- Charts (validated palette: --fd-chart-1..5; one axis; hover tooltips; legend for 2+ series; table view) ---------- */
 var CHART = ['var(--fd-chart-1)', 'var(--fd-chart-2)', 'var(--fd-chart-3)', 'var(--fd-chart-4)', 'var(--fd-chart-5)'];
 function niceMax(v) { if (v <= 0) return 1; var p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
+// A loop, not Math.max.apply, which overflows the stack on large series.
+function maxOf(list) { var m = 0; for (var i = 0; i < list.length; i++) if (list[i] > m) m = list[i]; return m; }
+/** Indexes worth drawing: the lowest and highest point of each pixel column, so long series keep their shape. */
+function sample(data, columns) {
+  var n = data.length, out = [], i; columns = Math.max(1, columns);
+  if (n <= columns * 2) { for (i = 0; i < n; i++) out.push(i); return out; }
+  var size = n / columns;
+  for (var b = 0; b < columns; b++) {
+    var from = Math.floor(b * size), to = Math.min(n, Math.floor((b + 1) * size)), lo = from, hi = from;
+    for (i = from + 1; i < to; i++) { if (data[i] < data[lo]) lo = i; if (data[i] > data[hi]) hi = i; }
+    if (b === 0 && lo !== 0 && hi !== 0) out.push(0);
+    out.push(Math.min(lo, hi)); if (lo !== hi) out.push(Math.max(lo, hi));
+  }
+  if (out[out.length - 1] !== n - 1) out.push(n - 1);
+  return out;
+}
 function fmtNum(v, f) { return f ? f(v) : (Math.abs(v) >= 1000 ? (v / 1000).toFixed(v % 1000 ? 1 : 0) + 'k' : String(v)); }
 function ChartFrame(props: any) {
   const { t: tr } = useLocale();
@@ -38,7 +54,7 @@ const BarChart = React.forwardRef<HTMLElement, BarChartProps>(function BarChart(
   var plot = useRef(null), W = useWidth(plot, props.width), H = props.height || 240, L = 40, B = 26, T = 10;
   var series = props.series || [], labels = props.labels || [], hov = useState(null);
   var stacked = !!props.stacked, n = labels.length, k = series.length;
-  var mx = niceMax(Math.max.apply(null, labels.map(function (_, i) { return stacked ? series.reduce(function (a, s) { return a + (s.data[i] || 0); }, 0) : Math.max.apply(null, series.map(function (s) { return s.data[i] || 0; })); }).concat([0])));
+  var mx = niceMax(maxOf(labels.map(function (_, i) { return stacked ? series.reduce(function (a, s) { return a + (s.data[i] || 0); }, 0) : maxOf(series.map(function (s) { return s.data[i] || 0; })); })));
   var pw = W - L - 8, ph = H - B - T, band = pw / Math.max(1, n), gw = Math.min(band * 0.7, stacked ? 40 : 18 * k + 2 * (k - 1)), bw = stacked ? gw : (gw - 2 * (k - 1)) / k;
   function y(v) { return T + ph - (v / mx) * ph; }
   var bars = [];
@@ -65,7 +81,7 @@ const LineChart = React.forwardRef<HTMLElement, LineChartProps>(function LineCha
   const { t: tr } = useLocale();
   var plot = useRef(null), W = useWidth(plot, props.width), H = props.height || 240, L = 40, B = 26, T = 12, R = 12;
   var series = props.series || [], labels = props.labels || [], hov = useState(null), n = labels.length;
-  var mx = niceMax(Math.max.apply(null, series.map(function (s) { return Math.max.apply(null, s.data); }).concat([0])));
+  var mx = niceMax(maxOf(series.map(function (s) { return maxOf(s.data); })));
   var pw = W - L - R, ph = H - B - T;
   function x(i) { return L + (n > 1 ? (pw * i) / (n - 1) : pw / 2); } function y(v) { return T + ph - (v / mx) * ph; }
   var tip = hov[0] !== null && h('div', { className: 'fd-chart-tip', style: { left: Math.min(W - 160, x(hov[0]) + 10), top: 8 } }, h('b', null, labels[hov[0]]), series.map(function (s, j) { return h('div', { key: j }, h('span', { className: 'fd-legend-key', style: { background: s.color || CHART[j % 5] } }), s.name, h('span', { style: { marginInlineStart: 'auto', paddingInlineStart: 12, fontVariantNumeric: 'tabular-nums' } }, fmtNum(s.data[hov[0]], props.format))); }));
@@ -76,7 +92,7 @@ const LineChart = React.forwardRef<HTMLElement, LineChartProps>(function LineCha
       labels.map(function (lab, i) { return (n <= 12 || i % Math.ceil(n / 8) === 0) && h('text', { key: i, x: x(i), y: H - 8, textAnchor: 'middle', fontSize: 11, fill: 'var(--fd-label-2)' }, lab); }),
       hov[0] !== null && h('line', { x1: x(hov[0]), x2: x(hov[0]), y1: T, y2: T + ph, stroke: 'var(--fd-label-3)', strokeDasharray: '3 3' }),
       series.map(function (s, j) {
-        var c = s.color || CHART[j % 5], pts = s.data.map(function (v, i) { return x(i) + ',' + y(v); }).join(' L');
+        var c = s.color || CHART[j % 5], pts = sample(s.data, Math.ceil(pw)).map(function (i) { return x(i) + ',' + y(s.data[i]); }).join(' L');
         return h('g', { key: j }, props.area && series.length === 1 && h('path', { d: 'M' + pts + ' L' + x(n - 1) + ',' + y(0) + ' L' + x(0) + ',' + y(0) + 'Z', fill: c, opacity: 0.12 }),
           h('path', { d: 'M' + pts, fill: 'none', stroke: c, strokeWidth: 2, strokeLinejoin: 'round', strokeLinecap: 'round' }),
           hov[0] !== null && h('circle', { cx: x(hov[0]), cy: y(s.data[hov[0]]), r: 4.5, fill: c, stroke: 'var(--fd-surface)', strokeWidth: 2 }));
@@ -99,8 +115,10 @@ const DonutChart = React.forwardRef<HTMLElement, DonutChartProps>(function Donut
 });
 const Sparkline = React.forwardRef<SVGSVGElement, SparklineProps>(function Sparkline(props, ref) {
   const { t: tr } = useLocale();
-  var d = props.data || [], w = props.width || 96, hgt = props.height || 28, mx = Math.max.apply(null, d), mn = Math.min.apply(null, d), sp = mx - mn || 1;
-  var pts = d.map(function (v, i) { return (i * (w - 4)) / Math.max(1, d.length - 1) + 2 + ',' + (hgt - 3 - ((v - mn) / sp) * (hgt - 6)); });
+  var d = props.data || [], w = props.width || 96, hgt = props.height || 28, mx = -Infinity, mn = Infinity;
+  for (var k = 0; k < d.length; k++) { if (d[k] > mx) mx = d[k]; if (d[k] < mn) mn = d[k]; }
+  var sp = mx - mn || 1;
+  var pts = sample(d, w).map(function (i) { return (i * (w - 4)) / Math.max(1, d.length - 1) + 2 + ',' + (hgt - 3 - ((d[i] - mn) / sp) * (hgt - 6)); });
   var last = pts[pts.length - 1] || '0,0';
   return h('svg', attrs(props, { ref: ref, width: w, height: hgt, role: 'img', 'aria-label': props.label || tr('Trend'), className: props.className }, ['color']), h('path', { d: 'M' + pts.join(' L'), fill: 'none', stroke: props.color || 'var(--fd-chart-1)', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }), h('circle', { cx: last.split(',')[0], cy: last.split(',')[1], r: 3, fill: props.color || 'var(--fd-chart-1)' }));
 });

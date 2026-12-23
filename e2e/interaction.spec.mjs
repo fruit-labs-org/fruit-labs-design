@@ -11,7 +11,7 @@ test.afterEach(() => expect(errors).toEqual([]));
 const open = async (page, slug) => {
   await page.goto(`/components/${slug}/`);
   const preview = page.locator('main .preview').first();
-  await expect(preview.locator('> *').first()).toBeAttached();
+  await expect(preview.locator('> :not(noscript)').first()).toBeAttached();
   return preview;
 };
 
@@ -172,7 +172,7 @@ test('date range: click, hover preview, drag both ways, one day', async ({ page 
   await page.clock.setFixedTime(new Date('2026-01-15T10:00:00'));
   const p = await open(page, 'date-picker');
   const trigger = p.locator('.fd-select-trigger');
-  const day = (n) => page.getByRole('button', { name: `Jan ${String(n).padStart(2, '0')} 2026` });
+  const day = (n) => page.getByRole('button', { name: `Jan ${n} 2026` });
 
   await trigger.click();
   await day(5).click();
@@ -347,4 +347,89 @@ test('ThemeProvider remembers the choice under storageKey', async ({ page }) => 
   await page.reload();
   await expect(page.getByRole('button', { name: 'dark' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});
+
+test('search field: one clear button', async ({ page }) => {
+  await page.goto('/components/');
+  const field = page.getByLabel('Filter components');
+  // Text typed before the page is interactive does not reach React, so type again until it does.
+  await expect(async () => {
+    await field.fill('');
+    await field.fill('date');
+    await expect(page.getByRole('button', { name: 'Clear search' })).toHaveCount(1, { timeout: 1000 });
+  }).toPass();
+  // The browser's own button sits at the end of the input, and would empty it.
+  const box = await field.boundingBox();
+  await page.mouse.click(box.x + box.width - 8, box.y + box.height / 2);
+  await expect(field).toHaveValue('date');
+});
+
+test('sidebar: an item colour is a small square', async ({ page }) => {
+  const p = await open(page, 'sidebar');
+  const box = await p.locator('.fd-side-link i').first().boundingBox();
+  expect([box.width, box.height]).toEqual([10, 10]);
+});
+
+test('phone width: nothing overlaps in artifact panel, button group and app header', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  let p = await open(page, 'artifact-panel');
+  const title = await p.locator('.fd-artifact-title').locator('..').boundingBox();
+  const tabs = await p.locator('.fd-seg').first().boundingBox();
+  expect(tabs.y).toBeGreaterThanOrEqual(title.y + title.height);
+  p = await open(page, 'button-group');
+  const [a, b] = await p.locator('.fd-btn-group--attached .fd-btn').all();
+  expect((await a.boundingBox()).y).toBe((await b.boundingBox()).y);
+  p = await open(page, 'app-header');
+  const bell = await p.getByRole('button', { name: 'Notifications' }).boundingBox();
+  const avatar = await p.locator('.fd-avatar').boundingBox();
+  expect(Math.abs(bell.y + bell.height / 2 - avatar.y - avatar.height / 2)).toBeLessThan(2);
+  // A long name wraps inside the bar.
+  const inside = await p.locator('.fd-appbar-brand').evaluate((el) => {
+    el.lastChild.textContent = 'A Very Long Company Name Incorporated Limited';
+    return el.getBoundingClientRect().right <= el.closest('.fd-appbar').getBoundingClientRect().right;
+  });
+  expect(inside).toBe(true);
+});
+
+test('navigation: the new page starts at the top', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/components/');
+  await page.evaluate(() => scrollTo({ top: 3000, behavior: 'instant' }));
+  await page.locator('.side').getByRole('link', { name: 'Theming' }).click();
+  await expect(page).toHaveURL(/theming/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Theming' })).toBeVisible();
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+
+test('long lists: a resting pointer does not hold the keyboard back, and a new search starts at the top', async ({ page }) => {
+  await page.goto('/__fixtures__/lists/');
+  await page.getByRole('combobox', { name: 'Long' }).click();
+  const list = page.getByRole('listbox');
+  expect(await list.getByRole('option').count()).toBeLessThan(60);
+  const active = list.locator('.fd-option--active');
+  await list.getByRole('option', { name: 'Item 4', exact: true }).hover();
+  await expect(active).toHaveText('Item 4');
+  for (let i = 5; i <= 20; i++) {
+    await page.keyboard.press('ArrowDown');
+    await expect(active).toHaveText(`Item ${i}`);
+    await expect(active).toBeInViewport({ ratio: 0.9 });
+  }
+  await list.evaluate((el) => { el.scrollTop = 20000; });
+  await expect(list.getByRole('option', { name: 'Item 560', exact: true })).toBeAttached();
+  await page.getByRole('textbox', { name: 'Search options' }).fill('99');
+  await expect(list.getByRole('option').first()).toHaveText('Item 99');
+  await page.getByRole('textbox', { name: 'Search options' }).fill('');
+  await expect(list.getByRole('option', { name: 'Item 1', exact: true })).toBeInViewport();
+  expect(await list.evaluate((el) => el.scrollTop)).toBe(0);
+});
+
+test('calendar: day names contain the visible number', async ({ page }) => {
+  for (const locale of ['', 'en-US', 'de', 'ja']) {
+    await page.goto(`/__fixtures__/dates/?locale=${locale}`);
+    await page.getByRole('button', { name: /Mar|März|3月/ }).first().click();
+    for (const day of await page.locator('.fd-cal-day').all()) {
+      const number = await day.textContent();
+      expect((await day.getAttribute('aria-label')).split(/[^\d]+/)).toContain(number);
+    }
+  }
 });

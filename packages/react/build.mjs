@@ -13,6 +13,9 @@ writeFileSync('dist/index.d.ts', "export * from './types/index.js';\n");
 // One file per module, so an app's bundler drops what it does not import. Each keeps its own 'use client'.
 const modules = readdirSync('src').filter((f) => f.endsWith('.ts') && f !== 'types.ts');
 await esbuild.build({ entryPoints: modules.map((f) => `src/${f}`), format: 'esm', outdir: 'dist', target: 'es2020', logLevel: 'warning' });
+// Without these marks a bundler keeps every component of a module when you import one of them.
+for (const f of modules.map((f) => `dist/${f.replace(/ts$/, 'js')}`))
+  writeFileSync(f, readFileSync(f, 'utf8').replace(/^((?:const|var|let) \w+ = )(React\d*\.(?:forwardRef|createContext|memo)\()/gm, '$1/* @__PURE__ */ $2'));
 // Node's ESM loader needs file extensions.
 for (const f of modules.map((f) => `dist/${f.replace(/ts$/, 'js')}`))
   writeFileSync(f, readFileSync(f, 'utf8').replace(/(from )(['"])(\.\/[\w-]+)\2/g, '$1$2$3.js$2'));

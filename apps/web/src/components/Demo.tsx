@@ -9,7 +9,7 @@ export function Demo({ name, height }: { name: string; height?: number }) {
   const D = (demos as Record<string, React.ComponentType>)[name];
   return (
     <div className="preview" style={{ '--h': height ? `${height}px` : undefined } as React.CSSProperties}>
-      {mounted ? <D /> : null}
+      {mounted ? <D /> : <noscript>Turn on JavaScript to see this example.</noscript>}
     </div>
   );
 }
